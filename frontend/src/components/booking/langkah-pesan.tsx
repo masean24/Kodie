@@ -1,17 +1,20 @@
 import { Check } from "lucide-react";
 import { cx } from "@/lib/cx";
 
-const LANGKAH = ["Pilih siswa", "Periksa pesanan", "Bayar"];
+const LANGKAH_PAKET = ["Pilih siswa", "Periksa pesanan", "Bayar"];
+/** Trial gratis tidak punya langkah bayar: langkah 3 menjadi "Selesai". */
+const LANGKAH_TRIAL = ["Pilih siswa", "Periksa pesanan", "Selesai"];
 
 /** Indikator 3 langkah pemesanan (Figma 6). Langkah selesai ditandai lime tipis dan ikon centang. */
-export function LangkahPesan({ ke }: { ke: 1 | 2 | 3 }) {
+export function LangkahPesan({ ke, trial = false }: { ke: 1 | 2 | 3; trial?: boolean }) {
+  const langkah = trial ? LANGKAH_TRIAL : LANGKAH_PAKET;
   return (
     <div>
       <p className="text-sm">
-        <span className="font-bold text-primary">Langkah {ke} dari 3</span> · {LANGKAH[ke - 1]}
+        <span className="font-bold text-primary">Langkah {ke} dari 3</span> · {langkah[ke - 1]}
       </p>
       <ol aria-label="Langkah pemesanan" className="mt-2 grid grid-cols-3 gap-1 text-sm sm:text-sm">
-        {LANGKAH.map((l, i) => {
+        {langkah.map((l, i) => {
           const selesai = i + 1 < ke;
           const aktif = i + 1 === ke;
           return (

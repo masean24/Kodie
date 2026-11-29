@@ -122,7 +122,7 @@ export function KanvasTurtle({ adegan, putaran }: { adegan: Adegan | null; putar
             onClick={() => setGrid((g) => !g)}
             className={cx(
               "inline-flex min-h-[36px] max-md:min-h-touch items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors",
-              grid ? "bg-primary-subtle text-primary" : "text-text-muted hover:bg-surface-sunken hover:text-text",
+              grid ? "bg-primary-subtle text-primary-di-subtle" : "text-text-muted hover:bg-surface-sunken hover:text-text",
             )}
           >
             <Grid3x3 aria-hidden className="size-4" />

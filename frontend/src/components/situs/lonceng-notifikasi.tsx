@@ -263,6 +263,8 @@ export function LoncengNotifikasi({
         <div
           ref={panel}
           id={ponsel ? "panel-notif-ponsel" : "panel-notif-desktop"}
+          role="region"
+          aria-label="Daftar notifikasi"
           className={cx(
             "invisible z-40 origin-top-right rounded-[10px] opacity-0 border border-border bg-surface-raised p-3 shadow-mengambang",
             ponsel
@@ -323,11 +325,12 @@ export function LoncengNotifikasi({
         </div>
       </div>
 
+      {/* Satu-satunya region live notifikasi: hanya instans `pantau` (satu per halaman) yang merendernya.
+          Toast di dalamnya tanpa role="status" agar tidak menjadi region live bersarang (diumumkan dua kali). */}
       {pantau ? (
         <div aria-live="polite" className="tanpa-cetak pointer-events-none fixed inset-x-4 bottom-20 z-50 flex justify-end lg:bottom-auto lg:top-20">
           {toast ? (
             <div
-              role="status"
               className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card-sm border border-border bg-surface-raised p-4 shadow-mengambang"
             >
               <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-info-subtle text-info">

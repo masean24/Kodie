@@ -523,7 +523,7 @@ function IsiKodieLab() {
                 onPointerEnter={o.nilai === "blok" ? undefined : panaskanEditorKode}
                 onFocus={o.nilai === "blok" ? undefined : panaskanEditorKode}
                 className={cx(
-                  "relative flex min-h-[40px] items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors sm:text-base",
+                  "relative flex min-h-touch items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors sm:text-base",
                   aktif ? "text-primary-foreground" : "text-text-muted hover:text-text",
                 )}
               >
@@ -669,7 +669,7 @@ function IsiKodieLab() {
                   aria-controls="intip-python"
                   onClick={() => setIntipPython((v) => !v)}
                   className={cx(
-                    "mb-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors",
+                    "mb-1 inline-flex min-h-touch items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors",
                     intipPython ? "bg-primary text-primary-foreground" : "bg-surface text-text hover:bg-primary-subtle",
                   )}
                 >
@@ -842,7 +842,7 @@ function PanelKonsol({
             <button
               type="button"
               onClick={onBersihkan}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2 text-sm font-bold text-text-muted hover:text-text"
+              className="inline-flex min-h-touch items-center gap-1.5 rounded-full px-2 text-sm font-bold text-text-muted hover:text-text"
             >
               <Eraser aria-hidden className="size-4" />
               Bersihkan

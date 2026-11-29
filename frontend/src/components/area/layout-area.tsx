@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, cache, type ReactNode } from "react";
 import type { Peran } from "@/types/database";
 import { Kerangka, Kontainer, StatusMemuat } from "@/components/ui/dasar";
 import { cx } from "@/lib/cx";
@@ -9,8 +9,11 @@ import { hitungChatMenungguAdmin } from "@/lib/api/chatbot";
 import { NavPeran, type AngkaNav } from "./nav-peran";
 import { adaNavPeran } from "./menu-peran";
 
-/** Sidebar admin dengan angka antrean. Gagal/ bukan admin → tanpa angka (penjaga area yang menangani akses). */
-async function NavAdminBerangka() {
+/**
+ * Angka antrean admin. Dibungkus `cache` supaya sidebar desktop dan menu ponsel berbagi satu pengambilan per request.
+ * Gagal/ bukan admin → tanpa angka (penjaga area yang menangani akses).
+ */
+const ambilAngkaNavAdmin = cache(async (): Promise<AngkaNav | undefined> => {
   let angka: AngkaNav | undefined;
   const [ringkasan, chat] = await Promise.allSettled([ambilRingkasanAdmin(), hitungChatMenungguAdmin()]);
   if (ringkasan.status === "fulfilled") {
@@ -23,7 +26,12 @@ async function NavAdminBerangka() {
     };
   }
   if (chat.status === "fulfilled") angka = { ...angka, chat_menunggu_admin: chat.value };
-  return <NavPeran peran="admin" angka={angka} />;
+  return angka;
+});
+
+/** Menu admin (sidebar desktop atau tab bawah ponsel) dengan lencana angka antrean. */
+async function NavAdminBerangka({ ponsel }: { ponsel?: boolean }) {
+  return <NavPeran peran="admin" ponsel={ponsel} angka={await ambilAngkaNavAdmin()} />;
 }
 
 /** Layout bersama area login: kerangka situs, menu peran, dan penjaga peran. */
@@ -57,7 +65,13 @@ export function LayoutArea({ peran, children }: { peran: Peran; children: ReactN
               aria-label="Menu akun ponsel"
               className="tanpa-cetak fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
             >
-              <NavPeran peran={peran} ponsel />
+              {peran === "admin" ? (
+                <Suspense fallback={<NavPeran peran={peran} ponsel />}>
+                  <NavAdminBerangka ponsel />
+                </Suspense>
+              ) : (
+                <NavPeran peran={peran} ponsel />
+              )}
             </nav>
           </>
         ) : null}

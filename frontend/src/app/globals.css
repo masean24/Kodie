@@ -53,6 +53,8 @@
   --k-ink-block-to: #d7ff73;
   --k-accent: #c6f64d;
   --k-accent-subtle: #eeffc2;
+  /* Teks primer di atas latar subtle (pill nav header aktif, tombol Grid /lab). */
+  --k-primary-di-subtle: var(--k-primary);
   --k-on-accent: #0f172a;
 
   /* Kategori — Light */
@@ -165,6 +167,8 @@
   --k-brand-block-to: #1d4ed8;
   --k-highlight-bg: #1d4ed8;
   --k-accent-subtle: #26310b;
+  /* Teks primer di atas latar subtle: #60a5fa = 5,4:1 di --k-accent-subtle & 5,8:1 di --k-primary-subtle (primer #3b82f6 hanya 3,74:1 & 4,0:1). */
+  --k-primary-di-subtle: #60a5fa;
 
   /* Obsidian Color-Block (docs/kodie_dark_mode_explorer_anti_ai_slop.html) */
   --k-highlight-fg: #ffffff;
@@ -243,6 +247,8 @@
     --k-brand-block-to: #1d4ed8;
     --k-highlight-bg: #1d4ed8;
     --k-accent-subtle: #26310b;
+    /* Teks primer di atas latar subtle: #60a5fa = 5,4:1 di --k-accent-subtle & 5,8:1 di --k-primary-subtle (primer #3b82f6 hanya 3,74:1 & 4,0:1). */
+    --k-primary-di-subtle: #60a5fa;
 
     /* Obsidian Color-Block (docs/kodie_dark_mode_explorer_anti_ai_slop.html) */
     --k-highlight-fg: #ffffff;
@@ -373,6 +379,7 @@
   --color-focus-on-block: var(--k-focus-on-block);
   --color-accent: var(--k-accent);
   --color-accent-subtle: var(--k-accent-subtle);
+  --color-primary-di-subtle: var(--k-primary-di-subtle);
   --color-on-accent: var(--k-on-accent);
   --color-on-strong: var(--k-on-strong);
   --color-on-soft: var(--k-on-soft);

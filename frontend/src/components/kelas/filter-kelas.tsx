@@ -122,7 +122,7 @@ export function FilterKelas({ program, nilai }: { program: { slug: string; nama:
       </Pilihan>
       <Pilihan id="f-jenjang" name="jenjang" label="Jenjang" defaultValue={nilai.jenjang ?? ""}>
         <option value="">Semua jenjang</option>
-        {fiturLanjutan ? <option value="TK">TK (usia 5–6)</option> : null}
+        {fiturLanjutan ? <option value="TK">TK (usia 5–6 tahun)</option> : null}
         <option value="SD">SD</option>
         <option value="SMP">SMP</option>
         <option value="SMA">SMA</option>

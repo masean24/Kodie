@@ -21,7 +21,33 @@ import { Input, Pilihan } from "@/components/ui/formulir";
 import { InputPassword } from "@/components/ui/input-password";
 import { Catatan } from "@/components/ui/dasar";
 import { Tombol } from "@/components/ui/tombol";
-import { KartuAuth, Kelompok, Langkah, PesanFormulir, fokusGalatPertama } from "./bagian";
+import { KartuAuth, Kelompok, Langkah, PesanFormulir } from "./bagian";
+
+/** Header situs menempel setinggi 72 px; isian dan judul langkah diberi `scroll-mt-24` (96 px) agar tidak tertutup. */
+const BATAS_HEADER = 96;
+
+/**
+ * Fokus ke isian galat pertama lalu gulir labelnya ke bawah header yang menempel. `focus()` biasa tidak menggulir bila
+ * isian masih di dalam viewport walau tertutup header, jadi pengguliran dilakukan sendiri.
+ */
+function fokusGalatPertama() {
+  // Tunggu React menulis aria-invalid; lewati salinan rute lama yang disembunyikan Next.js.
+  setTimeout(() => {
+    const isian = [...document.querySelectorAll<HTMLElement>('main form [aria-invalid="true"]')].find((el) =>
+      el.checkVisibility(),
+    );
+    if (!isian) return;
+    isian.focus({ preventScroll: true });
+    const label = isian.id ? document.querySelector<HTMLElement>(`label[for="${CSS.escape(isian.id)}"]`) : null;
+    const sasaran = label ?? isian;
+    if (sasaran.getBoundingClientRect().top < BATAS_HEADER || isian.getBoundingClientRect().bottom > window.innerHeight) {
+      sasaran.scrollIntoView({ block: "start" });
+    }
+  }, 50);
+}
+
+/** Kelas untuk form daftar: label dan isian berhenti 96 px dari atas saat digulir ke sana. */
+const GULIR_ISIAN = "[&_input]:scroll-mt-24 [&_label]:scroll-mt-24 [&_select]:scroll-mt-24 [&_textarea]:scroll-mt-24";
 
 /** Halaman /daftar hanya untuk orang tua dan siswa. Pengajar melamar lewat /karier. */
 export type PeranDaftar = "orang_tua" | "siswa";
@@ -36,15 +62,22 @@ export function AlurDaftar({ peranAwal }: { peranAwal: PeranDaftar | null }) {
   const [langkah, setLangkah] = useState<1 | 2>(1);
   const [belumPilih, setBelumPilih] = useState(false);
   const judulRef = useRef<HTMLHeadingElement>(null);
+  const atasRef = useRef<HTMLDivElement>(null);
   const sudahPindah = useRef(false);
 
   useEffect(() => {
-    if (sudahPindah.current) judulRef.current?.focus();
+    if (sudahPindah.current) {
+      judulRef.current?.focus({ preventScroll: true });
+      // Ganti langkah: gulir ke atas form (penanda langkah + judul) bila tertutup header atau sudah tergulir lewat.
+      const atas = atasRef.current;
+      if (atas && atas.getBoundingClientRect().top < BATAS_HEADER) atas.scrollIntoView({ block: "start" });
+    }
     sudahPindah.current = true;
   }, [langkah, peran]);
 
   if (langkah === 1 || !peran) {
     return (
+      <div ref={atasRef} className="scroll-mt-24">
       <KartuAuth>
         <Langkah ke={1} dari={2} label="Pilih peran" />
         <form
@@ -57,7 +90,7 @@ export function AlurDaftar({ peranAwal }: { peranAwal: PeranDaftar | null }) {
         >
           <fieldset aria-describedby={belumPilih && !peran ? "galat-peran" : undefined}>
             <legend className="contents">
-              <h1 ref={judulRef} tabIndex={-1} className="text-32 leading-[38px] font-extrabold focus:outline-none md:text-48 md:leading-[50px]">
+              <h1 ref={judulRef} tabIndex={-1} className="scroll-mt-24 text-32 leading-[38px] font-extrabold focus:outline-none md:text-48 md:leading-[50px]">
                 Daftar sebagai siapa?
               </h1>
             </legend>
@@ -133,6 +166,7 @@ export function AlurDaftar({ peranAwal }: { peranAwal: PeranDaftar | null }) {
           </Link>
         </p>
       </KartuAuth>
+      </div>
     );
   }
 
@@ -140,14 +174,16 @@ export function AlurDaftar({ peranAwal }: { peranAwal: PeranDaftar | null }) {
   const judul = { orang_tua: "Data orang tua", siswa: "Data siswa" }[peran];
 
   return (
+    <div ref={atasRef} className="scroll-mt-24">
     <KartuAuth lebar="max-w-[640px]">
       <Langkah ke={2} dari={2} label={`Isi ${judul.toLowerCase()}`} />
-      <h1 ref={judulRef} tabIndex={-1} className="mt-6 text-32 leading-[38px] font-extrabold focus:outline-none md:text-48 md:leading-[50px]">
+      <h1 ref={judulRef} tabIndex={-1} className="mt-6 scroll-mt-24 text-32 leading-[38px] font-extrabold focus:outline-none md:text-48 md:leading-[50px]">
         {judul}
       </h1>
       {peran === "orang_tua" ? <FormOrangTua kembali={kembali} /> : null}
       {peran === "siswa" ? <FormSiswa kembali={kembali} pindahKeOrangTua={() => setPeran("orang_tua")} /> : null}
     </KartuAuth>
+    </div>
   );
 }
 
@@ -162,7 +198,8 @@ function useKirim<T extends FieldValues>(setError: UseFormSetError<T>, lanjut: s
     mulai(async () => {
       const hasil = await aksiDaftar(data, lanjut);
       if (hasil?.galatIsian) {
-        for (const [k, v] of Object.entries(hasil.galatIsian)) setError(k as Path<T>, { message: v }, { shouldFocus: true });
+        for (const [k, v] of Object.entries(hasil.galatIsian)) setError(k as Path<T>, { message: v });
+        fokusGalatPertama();
       }
       if (hasil?.galat) setGalat(hasil.galat);
       if (hasil?.info) setInfo(hasil.info);
@@ -262,7 +299,7 @@ export function FormOrangTua({ kembali, lanjut = null }: { kembali?: () => void;
   });
   const { kirim, menunggu, galat, info } = useKirim(setError, lanjut);
   return (
-    <form method="post" onSubmit={handleSubmit(kirim, fokusGalatPertama)} noValidate className="mt-6 flex flex-col gap-5">
+    <form method="post" onSubmit={handleSubmit(kirim, fokusGalatPertama)} noValidate className={cx("mt-6 flex flex-col gap-5", GULIR_ISIAN)}>
       <p className="text-text-muted">Data anak ditambahkan setelah akun jadi.</p>
       <PesanFormulir galat={galat} info={info} />
       <Kelompok judul="Akun">
@@ -297,7 +334,7 @@ function FormSiswa({ kembali, pindahKeOrangTua }: { kembali: () => void; pindahK
   const daftarKelas = jenjang === "SMP" || jenjang === "SMA" ? DAFTAR_KELAS[jenjang] : [];
 
   return (
-    <form method="post" onSubmit={handleSubmit(kirim, fokusGalatPertama)} noValidate className="mt-6 flex flex-col gap-5">
+    <form method="post" onSubmit={handleSubmit(kirim, fokusGalatPertama)} noValidate className={cx("mt-6 flex flex-col gap-5", GULIR_ISIAN)}>
       <p className="text-text-muted">Kami hanya meminta data yang diperlukan untuk kelas. Tidak ada foto, alamat, atau nomor identitas.</p>
       <PesanFormulir galat={galat} info={info} />
       <Kelompok judul="Sekolah">
@@ -389,7 +426,7 @@ export function FormPengajar({ kembali, keahlianAwal = [] }: { kembali?: () => v
   const e = formState.errors;
 
   return (
-    <form method="post" onSubmit={handleSubmit(kirim, fokusGalatPertama)} noValidate className="mt-6 flex flex-col gap-5">
+    <form method="post" onSubmit={handleSubmit(kirim, fokusGalatPertama)} noValidate className={cx("mt-6 flex flex-col gap-5", GULIR_ISIAN)}>
       <p className="text-text-muted">
         Foto profil, kartu identitas (KTP atau KTM), SKCK, dan program yang ingin diajar diunggah setelah akun jadi, di halaman profil.
       </p>

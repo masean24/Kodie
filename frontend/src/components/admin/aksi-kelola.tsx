@@ -237,7 +237,13 @@ export function FormProgramAdmin({ program }: { program: Program }) {
           label="Honor/sesi (Rp)"
           value={honor}
           onChange={(e) => setHonor(e.target.value)}
-          petunjuk={fiturLanjutan ? "Tidak dipakai lagi: honor kini 30% per siswa terkonfirmasi ÷ 4 sesi." : undefined}
+          // Skema bagi hasil (fitur lanjutan) menggantikan tarif tetap: isian dikunci, nilai lama tetap terkirim apa adanya.
+          disabled={fiturLanjutan}
+          petunjuk={
+            fiturLanjutan
+              ? "Tidak dipakai lagi: honor kini 30% (40% dengan kode referral) dari pembayaran siswa ÷ 4 sesi."
+              : undefined
+          }
         />
         <Input
           id={`durasi-${program.id}`}

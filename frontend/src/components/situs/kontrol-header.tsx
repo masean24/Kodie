@@ -180,7 +180,7 @@ export function ThemeSwitch({ penuh }: { penuh?: boolean }) {
       className={cx(
         "relative grid grid-cols-2 items-center rounded-full border-[1.5px] border-border-strong bg-surface p-[3px] transition-colors",
         // Di header yang melayang, latar pengalih tema ikut transparan seperti kaca header.
-        penuh ? "w-full" : "w-[88px] shrink-0 group-data-[mengambang]/hdr:border-border-strong/60 group-data-[mengambang]/hdr:bg-surface/35",
+        penuh ? "w-full" : "w-[97px] shrink-0 group-data-[mengambang]/hdr:border-border-strong/60 group-data-[mengambang]/hdr:bg-surface/35",
       )}
     >
       {/* Pill aktif digeser dengan transisi CSS (easing pegas): posisinya ikut state, termasuk setelah hidrasi. */}
@@ -207,7 +207,7 @@ export function ThemeSwitch({ penuh }: { penuh?: boolean }) {
             onClick={() => pilih(i)}
             onKeyDown={(e) => keyboard(e, i)}
             className={cx(
-              "relative z-10 flex min-h-[38px] items-center justify-center gap-2 rounded-full px-2 text-sm font-bold transition-colors duration-300",
+              "relative z-10 flex min-h-touch items-center justify-center gap-2 rounded-full px-2 text-sm font-bold transition-colors duration-300",
               terpilih ? "text-primary-foreground" : "text-text-muted hover:text-text",
             )}
           >

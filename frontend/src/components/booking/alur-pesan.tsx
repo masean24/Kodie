@@ -44,14 +44,20 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
   const [menunggu, mulai] = useTransition();
   const [jenis, setJenis] = useState<"paket" | "trial">(awalTrial && fiturLanjutan ? "trial" : "paket");
   const [kodeRef, setKodeRef] = useState("");
+  // Kode dari tautan bagikan pengajar kelas ini. Hanya kode ini yang potongannya ditampilkan di muka (AUD-ORT-02):
+  // tabel kode_referral tidak terbaca pemesan (RLS), jadi kode ketikan lain baru diperiksa server saat Pesan kelas.
+  const [kodeTautan, setKodeTautan] = useState("");
   const judulRef = useRef<HTMLHeadingElement>(null);
 
   // Kode dari tautan profil pengajar yang dibagikan (?ref=) diisi otomatis sekali saat halaman dibuka.
   useEffect(() => {
     if (!fiturLanjutan) return;
     const tersimpan = bacaKodeReferral(kelas.pengajar_id);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage hanya ada di browser, bukan saat render server
-    if (tersimpan) setKodeRef(tersimpan);
+    if (tersimpan) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage hanya ada di browser, bukan saat render server
+      setKodeRef(tersimpan);
+      setKodeTautan(tersimpan);
+    }
   }, [fiturLanjutan, kelas.pengajar_id]);
   const pertama = useRef(true);
 
@@ -66,7 +72,7 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
   if (langkah === 1) {
     return (
       <div className="flex flex-col gap-6">
-        <LangkahPesan ke={1} />
+        <LangkahPesan ke={1} trial={fiturLanjutan && jenis === "trial"} />
         <h1 ref={judulRef} tabIndex={-1} className={judul}>
           Pesan untuk siapa?
         </h1>
@@ -153,7 +159,10 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
   const kodeBersih = normalisasiKode(kodeRef);
   const kodeTerisi = jenisEfektif === "paket" && kodeBersih.length > 0;
   const formatKodeSalah = kodeTerisi && !kodeValid(kodeBersih);
-  const potongan = kodeTerisi && !formatKodeSalah ? hitungPotongan(kelas.harga_paket) : 0;
+  // Potongan hanya tampil bila kode sama dengan kode dari tautan pengajar kelas ini; server tetap pemeriksa akhir.
+  const kodeCocok = kodeTerisi && !formatKodeSalah && kodeTautan !== "" && kodeBersih === normalisasiKode(kodeTautan);
+  const kodeBelumDicek = kodeTerisi && !formatKodeSalah && !kodeCocok;
+  const potongan = kodeCocok ? hitungPotongan(kelas.harga_paket) : 0;
   const total = jenisEfektif === "trial" ? 0 : kelas.harga_paket - potongan;
 
   const pesan = () =>
@@ -173,7 +182,7 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
 
   return (
     <div className="flex flex-col gap-6">
-      <LangkahPesan ke={2} />
+      <LangkahPesan ke={2} trial={jenisEfektif === "trial"} />
       <h1 ref={judulRef} tabIndex={-1} className={judul}>
         Periksa pesanan Anda
       </h1>
@@ -279,7 +288,11 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
               maxLength={20}
               autoComplete="off"
               galat={formatKodeSalah ? "Gunakan huruf, angka, dan tanda hubung (4–20 karakter)." : undefined}
-              petunjuk={`Kode dari pengajar kelas ini memberi potongan ${PERSEN_POTONGAN_REFERRAL}%. Kode diperiksa saat Anda menekan Pesan kelas.`}
+              petunjuk={
+                kodeBelumDicek
+                  ? `Kode ini diperiksa saat Anda menekan Pesan kelas. Potongan ${PERSEN_POTONGAN_REFERRAL}% berlaku bila kode milik pengajar kelas ini.`
+                  : `Kode dari pengajar kelas ini memberi potongan ${PERSEN_POTONGAN_REFERRAL}%. Kode diperiksa saat Anda menekan Pesan kelas.`
+              }
             />
           </div>
         ) : null}
@@ -302,7 +315,7 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
           <div className="flex items-center justify-between">
             <span className="font-bold">Total</span>
             <span className="font-display text-2xl font-semibold" aria-live="polite">
-              {jenisEfektif === "trial" ? "Gratis" : formatRupiah(total)}
+              {jenisEfektif === "trial" ? `${formatRupiah(0)} (gratis)` : formatRupiah(total)}
             </span>
           </div>
         </div>

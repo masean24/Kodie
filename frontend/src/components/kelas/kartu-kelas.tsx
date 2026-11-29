@@ -61,13 +61,14 @@ export function KartuKelas({ k, trial = false }: { k: KelasKatalog; trial?: bool
           <Clock aria-hidden className="mt-1 size-4 shrink-0" />
           Setiap {namaHari(k.hari_mingguan)}, {formatJamTeks(k.jam_mulai)} WIB · {k.durasi_menit} menit
         </li>
-        <li className="flex items-start gap-2">
-          <User aria-hidden className="mt-1 size-4 shrink-0" />
+        <li className="flex items-center gap-2">
+          <User aria-hidden className="size-4 shrink-0" />
           <span>
             Pengajar:{" "}
+            {/* Tinggi tautan sendiri 44 px (bukan hanya area klik ::after) agar area sentuh terukur penuh. */}
             <Link
               href={`/pengajar/${k.pengajar_slug || k.pengajar_id}`}
-              className="relative inline-flex items-center gap-1 font-bold after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-touch items-center gap-1 font-bold text-primary underline-offset-4 hover:underline"
             >
               {k.pengajar_nama}
               <ShieldCheck aria-hidden className="size-4 text-success" />

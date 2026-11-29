@@ -38,9 +38,13 @@ export function FormBukaKelas({ programDisetujui, tanggalMin }: { programDisetuj
   const programId = useWatch({ control, name: "program_id" });
   const tanggalMulai = useWatch({ control, name: "tanggal_mulai" });
   const jamMulai = useWatch({ control, name: "jam_mulai" });
+  const kapasitas = useWatch({ control, name: "kapasitas" });
 
   const programAktif = programDisetujui.find((p) => p.id === programId);
   const maksKapasitas = programAktif ? batasKapasitas(programAktif.jenjang) : 15;
+  const pesanKapasitasLebih = `Kapasitas maksimal ${maksKapasitas} siswa untuk program ${programAktif?.jenjang.join("/") ?? "ini"}.`;
+  // Diperiksa setiap nilai berubah (bukan hanya saat kirim): galat tampil inline dan isian ditandai aria-invalid.
+  const kapasitasLebih = String(kapasitas ?? "").trim() !== "" && Number(kapasitas) > maksKapasitas;
   const jadwalPratinjau =
     programAktif && tanggalMulai && jamMulai ? buatJadwal4Sesi(tanggalMulai, jamMulai, programAktif.durasi_menit) : [];
 
@@ -49,9 +53,7 @@ export function FormBukaKelas({ programDisetujui, tanggalMin }: { programDisetuj
       setGalat(undefined);
       const kap = Number(data.kapasitas);
       if (programAktif && kap > maksKapasitas) {
-        setError("kapasitas", {
-          message: `Kapasitas maksimal ${maksKapasitas} siswa untuk program ${programAktif.jenjang.join("/")}.`,
-        });
+        setError("kapasitas", { message: pesanKapasitasLebih });
         fokusGalatPertama();
         return;
       }
@@ -102,7 +104,7 @@ export function FormBukaKelas({ programDisetujui, tanggalMin }: { programDisetuj
             max={maksKapasitas}
             label="Kapasitas maksimal siswa"
             petunjuk={`Maksimal ${maksKapasitas} siswa untuk ${programAktif?.jenjang.join("/") ?? "program ini"}.`}
-            galat={e.kapasitas?.message}
+            galat={kapasitasLebih ? pesanKapasitasLebih : e.kapasitas?.message}
             {...register("kapasitas")}
           />
         </div>
