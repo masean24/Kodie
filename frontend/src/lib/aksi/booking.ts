@@ -13,14 +13,26 @@ type Hasil = { galat?: string };
 
 export async function aksiBuatBooking(kelasId: string, siswaId: string, opsi: OpsiBooking = {}): Promise<Hasil> {
   let tujuan: string;
+  const jenis = opsi.jenis === "trial" ? "trial" : "paket";
+  const kodeReferral = typeof opsi.kodeReferral === "string" ? opsi.kodeReferral.slice(0, 30) : null;
+  let penggunaId: string | null = null;
   try {
     const p = await ambilPenggunaSaya();
     if (!p) return { galat: pesanError("TIDAK_BERHAK") };
-    const jenis = opsi.jenis === "trial" ? "trial" : "paket";
-    const kodeReferral = typeof opsi.kodeReferral === "string" ? opsi.kodeReferral.slice(0, 30) : null;
+    penggunaId = p.id;
     const hasil = await buatBooking(kelasId, siswaId, { jenis, kodeReferral });
     tujuan = `${DASHBOARD[p.peran]}/booking/${hasil.id}`;
   } catch (e) {
+    // Log server (Coolify) agar penyebab galat bisa dilacak; pengguna tetap hanya melihat pesan terpetakan.
+    console.error("[aksiBuatBooking] gagal", {
+      kode: e instanceof Error ? e.message : String(e),
+      penyebab: e instanceof Error ? e.cause : undefined,
+      penggunaId,
+      kelasId,
+      siswaId,
+      jenis,
+      denganKodeReferral: Boolean(kodeReferral),
+    });
     return { galat: pesanError(e) };
   }
   redirect(tujuan);

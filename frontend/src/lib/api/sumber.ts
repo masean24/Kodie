@@ -15,7 +15,10 @@ export const pakaiMock =
  */
 export const fiturLanjutan = pakaiMock || process.env.NEXT_PUBLIC_FITUR_LANJUTAN === "true";
 
-/** Ubah error Supabase menjadi Error berisi kode, supaya bisa dipetakan lib/errors.ts. */
+/**
+ * Ubah error Supabase menjadi Error berisi kode, supaya bisa dipetakan lib/errors.ts.
+ * Error aslinya (kode Postgres, detail, petunjuk) disimpan di `cause` untuk log server.
+ */
 export function lemparJikaError(error: { message: string } | null): void {
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error.message, { cause: error });
 }
