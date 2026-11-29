@@ -53,7 +53,7 @@ function ItemDesktop({ m, aktif, angka }: { m: ItemMenu; aktif: boolean; angka?:
         href={m.href}
         aria-current={aktif ? "page" : undefined}
         className={cx(
-          "relative flex min-h-[44px] items-center gap-3 rounded-[10px] px-3.5 py-2 text-[15px] leading-6 transition-colors",
+          "relative flex min-h-[36px] items-center gap-2.5 rounded-[10px] px-3 py-1 text-sm leading-5 transition-colors",
           aktif ? "kodie-nav-item-aktif font-semibold" : "font-medium text-text-muted hover:bg-surface-sunken hover:text-text",
         )}
       >
@@ -69,6 +69,13 @@ function ItemDesktop({ m, aktif, angka }: { m: ItemMenu; aktif: boolean; angka?:
 function DaftarDesktop({ peran, pathname, angka }: { peran: Peran; pathname: string; angka?: AngkaNav }) {
   const items = MENU_PERAN[peran] ?? [];
   const pertamaHref = items[0]?.href ?? "";
+  const daftarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const aktifEl = daftarRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    aktifEl?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
+
   // Kelompokkan item berurutan dengan `grup` yang sama (admin); peran lain satu kelompok tanpa judul.
   const kelompok: { grup?: string; items: ItemMenu[] }[] = [];
   for (const m of items) {
@@ -77,15 +84,15 @@ function DaftarDesktop({ peran, pathname, angka }: { peran: Peran; pathname: str
     else kelompok.push({ grup: m.grup, items: [m] });
   }
   return (
-    <div className="w-[248px] rounded-card border border-border bg-surface p-3 shadow-kartu">
-      <div className="mb-2 border-b border-border px-3 pb-2.5">
+    <div className="flex max-h-[calc(100dvh-96px)] w-[248px] flex-col rounded-card border border-border bg-surface p-2.5 shadow-kartu">
+      <div className="mb-1.5 shrink-0 border-b border-border px-3 pb-1.5">
         <p className="text-sm font-bold tracking-[0.08em] text-text-muted uppercase">Workspace</p>
         <p className="font-display text-base font-bold text-text">{NAMA_WORKSPACE[peran]}</p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div ref={daftarRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
         {kelompok.map((k, i) => (
           <div key={k.grup ?? i}>
-            {k.grup ? <p className="px-3 pb-1 text-sm font-bold tracking-[0.04em] text-text-muted uppercase">{k.grup}</p> : null}
+            {k.grup ? <p className="px-3 pb-0.5 text-sm font-bold tracking-[0.04em] text-text-muted uppercase">{k.grup}</p> : null}
             <ul className="flex flex-col gap-0.5">
               {k.items.map((m) => (
                 <ItemDesktop
@@ -100,11 +107,11 @@ function DaftarDesktop({ peran, pathname, angka }: { peran: Peran; pathname: str
         ))}
       </div>
       {peran !== "admin" ? (
-        <div className="mt-3 border-t border-border pt-3">
+        <div className="mt-2.5 shrink-0 border-t border-border pt-2.5">
           <button
             type="button"
             onClick={bukaKiko}
-            className="flex min-h-[48px] w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:bg-surface-sunken"
+            className="flex min-h-[48px] w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left transition-colors hover:bg-surface-sunken"
           >
             <AvatarKiko ukuran="kecil" />
             <span className="min-w-0 flex-1">

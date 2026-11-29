@@ -8,8 +8,8 @@ import type {
   StatusKehadiranUser,
 } from "@/types/database";
 
-/** Batas waktu dianggap "Sedang aktif" tanpa aktivitas baru (10 menit). */
-export const BATAS_AKTIF_MENIT = 10;
+/** Batas waktu dianggap "Sedang aktif" dari heartbeat web terakhir (3 menit). */
+export const BATAS_AKTIF_MENIT = 3;
 
 /** Batas waktu dianggap "Baru login" (24 jam). */
 export const BATAS_BARU_LOGIN_JAM = 24;
@@ -81,7 +81,7 @@ export function tentukanStatusKehadiran(input: {
   };
 
   const loginMs = waktu(input.terakhirLogin);
-  const aktifMs = waktu(input.terakhirAktif) ?? loginMs;
+  const aktifMs = waktu(input.terakhirAktif);
   const logoutMs = waktu(input.terakhirLogout);
   const sekarangMs = input.sekarang.getTime();
 
@@ -94,15 +94,15 @@ export function tentukanStatusKehadiran(input: {
     (aktifMs === null || logoutMs >= aktifMs) &&
     (loginMs === null || logoutMs >= loginMs);
 
-  if (sudahLogout) return "sudah_keluar";
-
-  const terbaruMs = Math.max(aktifMs ?? 0, loginMs ?? 0);
   const batasAktifMs = BATAS_AKTIF_MENIT * 60_000;
   const batasBaruLoginMs = BATAS_BARU_LOGIN_JAM * 3_600_000;
 
-  if (sekarangMs - terbaruMs <= batasAktifMs) {
+  if (!sudahLogout && aktifMs !== null && sekarangMs - aktifMs <= batasAktifMs) {
     return "sedang_aktif";
   }
+  if (sudahLogout) return "sudah_keluar";
+
+  const terbaruMs = Math.max(aktifMs ?? 0, loginMs ?? 0);
   if (sekarangMs - terbaruMs <= batasBaruLoginMs) {
     return "baru_login";
   }

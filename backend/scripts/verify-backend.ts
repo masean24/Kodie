@@ -1029,6 +1029,12 @@ async function main() {
       'RPC catat_aktivitas_user menolak aksi tidak dikenal dengan VALIDASI_GAGAL',
     );
 
+    const { data: ortu1Sebelum } = await service
+      .from('pengguna')
+      .select('terakhir_login_pada, terakhir_aktif_pada, terakhir_logout_pada, perangkat_terakhir')
+      .eq('id', ortu1Id)
+      .single();
+
     const { error: logLoginErr } = await ortu1.rpc('catat_aktivitas_user', {
       p_aksi: 'login',
       p_perangkat: 'Chrome · Windows',
@@ -1058,8 +1064,25 @@ async function main() {
         ortuLogEntry?.aksi === 'login',
       'RPC admin_log_aktivitas_user menampilkan status sedang_aktif dan riwayat login user',
     );
+
+    if (ortu1Sebelum) {
+      await service
+        .from('pengguna')
+        .update({
+          terakhir_login_pada: ortu1Sebelum.terakhir_login_pada,
+          terakhir_aktif_pada: ortu1Sebelum.terakhir_aktif_pada,
+          terakhir_logout_pada: ortu1Sebelum.terakhir_logout_pada,
+          perangkat_terakhir: ortu1Sebelum.perangkat_terakhir,
+        })
+        .eq('id', ortu1Id);
+    }
   } finally {
     await service.from('log_aktivitas_user').delete().eq('sumber', 'qa_test');
+    await Promise.allSettled(
+      [siswaPending, siswaAktif, ortu1, ortu2, pengajarPending, admin, pengajar1, pengajar3].map(
+        (c) => c.auth.signOut({ scope: 'local' }),
+      ),
+    );
     await service.from('profil_pengajar').update({ slug: 'dimas-putra-mahendra' }).eq('pengguna_id', pengajarPendingId);
     await service.from('pengalaman_pengajar').delete().eq('pengajar_id', pengajarPendingId);
     await service.from('sertifikat_pengajar').delete().eq('pengajar_id', pengajarPendingId);

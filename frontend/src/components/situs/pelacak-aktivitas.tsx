@@ -4,12 +4,12 @@ import { useEffect } from "react";
 import { ringkasPerangkat } from "@/lib/aktivitas-user";
 import { pakaiMock } from "@/lib/api/sumber";
 
-const JEDA_PING_MS = 120_000;
-const INTERVAL_PING_MS = 180_000;
+const JEDA_PING_MS = 45_000;
+const INTERVAL_PING_MS = 60_000;
 
 /**
- * Mengirim sinyal aktivitas ringan (maks. 1x per 2 menit) bagi pengguna yang sedang membuka halaman
- * agar admin dapat mengetahui user mana yang sedang aktif / baru-baru ini login.
+ * Mengirim sinyal aktivitas ringan (maks. 1x per 45-60 detik saat tab terlihat) bagi pengguna
+ * yang sedang membuka halaman agar status "Sedang aktif" akurat secara real-time.
  */
 export function PelacakAktivitas({ penggunaId }: { penggunaId: string }) {
   useEffect(() => {

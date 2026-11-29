@@ -52,7 +52,7 @@ export function LayoutArea({ peran, children }: { peran: Peran; children: ReactN
       >
         {nav ? (
           <>
-            <nav aria-label="Menu akun" className="tanpa-cetak hidden pt-10 md:pt-12 lg:sticky lg:top-[84px] lg:block lg:self-start">
+            <nav aria-label="Menu akun" className="tanpa-cetak hidden lg:sticky lg:top-[80px] lg:mt-8 lg:block lg:self-start">
               {peran === "admin" ? (
                 <Suspense fallback={<NavPeran peran={peran} />}>
                   <NavAdminBerangka />
@@ -75,7 +75,7 @@ export function LayoutArea({ peran, children }: { peran: Peran; children: ReactN
             </nav>
           </>
         ) : null}
-        <div className="min-w-0 py-10 md:py-12">
+        <div className="min-w-0 py-8 md:py-10">
           <Suspense
             fallback={
               <div className="flex flex-col gap-6">

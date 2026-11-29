@@ -102,7 +102,7 @@ export default async function HalamanLogUserAdmin({ searchParams }: PageProps<"/
             Sedang aktif
           </p>
           <p className="mt-1.5 font-display text-3xl font-bold tabular-nums">{data.ringkasan.sedang_aktif}</p>
-          <p className="mt-0.5 text-sm text-text-muted">Aktif &le; 10 menit terakhir</p>
+          <p className="mt-0.5 text-sm text-text-muted">Aktif &le; 3 menit terakhir</p>
         </div>
         <div className="rounded-card bg-surface p-4">
           <p className="text-sm font-medium text-text-muted">Aktif 24 jam terakhir</p>
@@ -169,8 +169,8 @@ export default async function HalamanLogUserAdmin({ searchParams }: PageProps<"/
                             ) : null}
                             {LABEL_KEHADIRAN_USER[u.status_kehadiran]}
                           </Lencana>
-                          {u.sesi_auth_aktif > 0 ? (
-                            <p className="mt-1 text-sm text-text-muted">{u.sesi_auth_aktif} sesi aktif</p>
+                          {u.status_kehadiran === "sedang_aktif" && u.terakhir_aktif_pada ? (
+                            <p className="mt-1 text-sm text-text-muted">Aktif membuka web</p>
                           ) : null}
                         </td>
                         <td className="px-5 py-4">

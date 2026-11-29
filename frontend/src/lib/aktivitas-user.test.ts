@@ -42,10 +42,19 @@ describe("helper log & aktivitas user", () => {
       tentukanStatusKehadiran({
         sekarang,
         terakhirLogin: "2026-11-29T09:00:00.000Z",
-        terakhirAktif: "2026-11-29T09:55:00.000Z",
+        terakhirAktif: "2026-11-29T09:58:00.000Z",
         terakhirLogout: "2026-11-29T08:00:00.000Z",
       }),
     ).toBe("sedang_aktif");
+
+    expect(
+      tentukanStatusKehadiran({
+        sekarang,
+        terakhirLogin: "2026-11-29T09:59:00.000Z",
+        terakhirAktif: null,
+        terakhirLogout: null,
+      }),
+    ).toBe("baru_login");
 
     expect(
       tentukanStatusKehadiran({
