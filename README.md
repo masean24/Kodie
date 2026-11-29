@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/aset/kodie-readme-header.svg" alt="Kodie: bimbel coding dan teknologi daring TK sampai SMA" width="100%">
+</p>
+
 # Kodie — Platform Bimbel Coding & Teknologi Daring TK–SMA & Simulasi Jurusan IT
 
 > **From Hello World to Hello Future**
