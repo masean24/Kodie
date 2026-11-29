@@ -176,18 +176,9 @@ export function CaraKerjaPinned() {
       className="relative isolate py-16 md:py-24"
     >
       {/*
-        Tanpa warna latar sendiri: memakai latar halaman yang sama dengan section di atas & bawahnya, jadi alurnya menyatu.
-        Cahaya warna lembut dipotong oleh lapisannya sendiri (saudara, bukan leluhur kolom sticky: overflow apa pun pada
-        <section> bisa mematikan `position: sticky` di sebagian browser) dan dipudarkan di tepi atas/bawah lewat mask,
-        sehingga tidak ada garis potong di batas section.
+        Tanpa warna latar sendiri dan tanpa cahaya/gumpalan blur: memakai latar halaman yang sama dengan section di atas &
+        bawahnya, jadi alurnya menyatu dan tetap datar sesuai gaya Kodie.
       */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)] max-md:[[data-theme=dark]_&]:opacity-40"
-      >
-        <div className="absolute -left-40 bottom-0 size-[520px] rounded-full bg-coding-dasar-strong/25 blur-3xl [[data-theme=dark]_&]:opacity-35" />
-        <div className="absolute -right-40 top-10 size-[560px] rounded-full bg-kelas-reguler-strong/30 blur-3xl" />
-      </div>
       <Kontainer className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         {/*
           Kolom kiri: menempel selama daftar langkah di-scroll, setinggi area di bawah navbar dan isinya dipusatkan
@@ -205,9 +196,8 @@ export function CaraKerjaPinned() {
           </h2>
 
           {/* Panel progres: blok warna merek dengan aksen lime. */}
-          <div className="blok-merek on-block relative mt-6 hidden overflow-hidden rounded-3xl p-6 shadow-mengambang lg:block lg:[@media(max-height:820px)]:mt-4 lg:[@media(max-height:820px)]:p-5">
-            <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-lime/20 blur-2xl" />
-            <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 size-44 rounded-full bg-sky/30 blur-2xl" />
+          {/* Blok biru bertitik yang sama dengan kartu sorotan lain (tanpa gumpalan cahaya). */}
+          <div className="kodie-blok-sorot on-block relative mt-6 hidden overflow-hidden rounded-3xl p-6 lg:block lg:[@media(max-height:820px)]:mt-4 lg:[@media(max-height:820px)]:p-5">
 
             {/* Bagian ringkasan (duplikat isi kartu kanan) disembunyikan dari pembaca layar. */}
             <div aria-hidden>
@@ -354,11 +344,11 @@ function KartuLangkah({ l, i, status }: { l: Langkah; i: number; status: Status 
           status === "berikutnya" && "opacity-55",
           status === "selesai" && "opacity-75",
         )}
+        // Kartu datar: bayangan netral kartu biasa, tanpa cahaya/gradien warna aksen; langkah aktif cukup ditandai bingkai aksen.
         style={
           tampil
             ? {
-                backgroundImage: `radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, ${aksen} 30%, transparent), transparent 60%)`,
-                boxShadow: `0 22px 44px -22px color-mix(in oklab, ${aksen} 75%, transparent)`,
+                boxShadow: "var(--k-shadow-kartu)",
                 borderColor: aktif ? `color-mix(in oklab, ${aksen} 60%, var(--k-border))` : undefined,
               }
             : undefined
