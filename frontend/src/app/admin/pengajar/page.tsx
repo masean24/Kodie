@@ -37,7 +37,7 @@ function StatusSyarat({ label, ok }: { label: string; ok: boolean }) {
       ) : (
         <XCircle aria-hidden className="size-3.5 text-text-muted" />
       )}
-      <span className={ok ? "font-semibold text-ink" : "text-text-muted"}>{label}</span>
+      <span className={ok ? "font-semibold text-text" : "text-text-muted"}>{label}</span>
     </span>
   );
 }
@@ -94,7 +94,7 @@ export default async function HalamanPengajarAdmin({ searchParams }: PageProps<"
                 {daftar.map(({ pengguna, profil }) => (
                   <tr key={pengguna.id} className="align-middle hover:bg-surface-sunken/50">
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-ink">{pengguna.nama}</p>
+                      <p className="font-semibold text-text">{pengguna.nama}</p>
                       <p className="text-sm text-text-muted">{pengguna.no_wa ?? "No. WA belum diisi"}</p>
                     </td>
                     <td className="px-5 py-4">
@@ -142,7 +142,7 @@ export default async function HalamanPengajarAdmin({ searchParams }: PageProps<"
               <Kartu key={pengguna.id} className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-ink">{pengguna.nama}</p>
+                    <p className="font-semibold text-text">{pengguna.nama}</p>
                     <p className="text-sm text-text-muted">{pengguna.no_wa ?? "No. WA belum diisi"}</p>
                   </div>
                   <Lencana nada={nadaStatus(pengguna.status)}>{LABEL_STATUS[pengguna.status]}</Lencana>

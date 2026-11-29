@@ -36,7 +36,7 @@ export default async function HalamanDetailPembayaranAdmin({
       <div>
         <Link
           href="/admin/pembayaran"
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-muted hover:text-ink max-md:min-h-touch"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-muted hover:text-text max-md:min-h-touch"
         >
           <ArrowLeft data-kembali aria-hidden className="size-4" /> Kembali ke antrean pembayaran
         </Link>
@@ -134,7 +134,7 @@ export default async function HalamanDetailPembayaranAdmin({
             )
           ) : (
             <div className="flex flex-col gap-2 rounded-md bg-surface-sunken p-4 text-sm text-text-muted">
-              <div className="flex items-center gap-2 font-semibold text-ink">
+              <div className="flex items-center gap-2 font-semibold text-text">
                 <FileImage aria-hidden className="size-5 text-primary" />
                 <span>Berkas tersimpan di bucket privat bukti-bayar</span>
               </div>

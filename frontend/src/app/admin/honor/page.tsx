@@ -72,7 +72,7 @@ export default async function HalamanHonorAdmin({ searchParams }: PageProps<"/ad
                   const dibayar = item.honor.status === "dibayar";
                   return (
                     <tr key={item.honor.id} className="align-middle hover:bg-surface-sunken/50">
-                      <td className="px-5 py-4 font-semibold text-ink">{item.pengajarNama}</td>
+                      <td className="px-5 py-4 font-semibold text-text">{item.pengajarNama}</td>
                       <td className="px-5 py-4">
                         <div className="flex flex-col items-start gap-1">
                           <TagProgram slug={item.programSlug}>{item.programNama}</TagProgram>
@@ -111,7 +111,7 @@ export default async function HalamanHonorAdmin({ searchParams }: PageProps<"/ad
               return (
                 <Kartu key={item.honor.id} className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-ink">{item.pengajarNama}</span>
+                    <span className="font-semibold text-text">{item.pengajarNama}</span>
                     <Lencana nada={dibayar ? "sukses" : "peringatan"}>
                       {dibayar ? "Dibayar" : "Belum dibayar"}
                     </Lencana>

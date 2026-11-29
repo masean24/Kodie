@@ -81,20 +81,20 @@ export default async function HalamanLaporanMasalahAdmin({
                       </Lencana>
                     ) : null}
                     <Lencana nada={NADA_MASALAH[laporan.status]}>{LABEL_STATUS_MASALAH[laporan.status]}</Lencana>
-                    <span className="font-semibold text-ink">{LABEL_KATEGORI_MASALAH[laporan.kategori]}</span>
+                    <span className="font-semibold text-text">{LABEL_KATEGORI_MASALAH[laporan.kategori]}</span>
                   </div>
                   <span className="text-sm text-text-muted">{formatTanggalJam(laporan.dibuat_pada)}</span>
                 </div>
 
-                <p className="text-sm leading-6 text-ink">{laporan.deskripsi}</p>
+                <p className="text-sm leading-6 text-text">{laporan.deskripsi}</p>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/50 pt-3">
                   <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-muted">
                     <span>
-                      Pelapor: <strong className="text-ink">{pelaporNama}</strong>
+                      Pelapor: <strong className="text-text">{pelaporNama}</strong>
                     </span>
                     <span>
-                      Pengajar terkait: <strong className="text-ink">{pengajarNama}</strong>
+                      Pengajar terkait: <strong className="text-text">{pengajarNama}</strong>
                     </span>
                   </div>
                   <TombolStatusMasalah id={laporan.id} statusSaatIni={laporan.status} />

@@ -79,7 +79,7 @@ function BlokDokumen({
         )
       ) : (
         <div className="text-sm text-text-muted">
-          <p className="inline-flex items-center gap-1.5 font-mono text-sm break-all text-ink">
+          <p className="inline-flex items-center gap-1.5 font-mono text-sm break-all text-text">
             <FileText aria-hidden className="size-4 shrink-0 text-primary" />
             {path}
           </p>
@@ -107,7 +107,7 @@ export default async function HalamanDetailPengajarAdmin({
       <div>
         <Link
           href="/admin/pengajar"
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-muted hover:text-ink max-md:min-h-touch"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-muted hover:text-text max-md:min-h-touch"
         >
           <ArrowLeft data-kembali aria-hidden className="size-4" /> Kembali ke daftar pengajar
         </Link>

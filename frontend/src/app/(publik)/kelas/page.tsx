@@ -105,7 +105,7 @@ async function Katalog({ searchParams }: { searchParams: Promise<CariParam> }) {
                 Pilih kelas di bawah, lalu pilih <strong>Trial gratis</strong> saat memesan. Berlaku sekali per anak, sebelum
                 Sesi 1 dimulai. Setelah Sesi 1, Anda bisa lanjut ke paket penuh.
               </p>
-              <Link href="/kelas" className="mt-2 inline-flex min-h-touch items-center font-bold text-primary underline-offset-4 hover:underline">
+              <Link href="/kelas" className="mt-2 inline-flex min-h-touch items-center font-bold text-primary-di-subtle underline-offset-4 hover:underline">
                 Lihat semua kelas tanpa mode trial
               </Link>
             </div>

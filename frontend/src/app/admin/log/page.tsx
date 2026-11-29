@@ -77,7 +77,7 @@ export default async function HalamanLogAdmin() {
                 </div>
                 <p className="text-sm font-semibold">{adminNama}</p>
                 <p className="text-sm text-text-muted">
-                  Target: <strong className="text-ink">{log.target_tipe}</strong>{" "}
+                  Target: <strong className="text-text">{log.target_tipe}</strong>{" "}
                   <span className="font-mono break-all">({log.target_id})</span>
                 </p>
                 {log.detail ? (

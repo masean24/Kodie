@@ -84,7 +84,8 @@ export function EditorBlok({ nilaiAwal, onUbah }: { nilaiAwal: string; onUbah: (
   }, []);
 
   return (
-    <div className="relative h-full min-h-0">
+    // `isolate`: z-index internal Blockly (toolbox kategori 70) dibatasi di papan ini, tidak menimpa header melayang (z-30).
+    <div className="relative isolate h-full min-h-0">
       <div ref={wadah} className="absolute inset-0" aria-label="Papan blok Kiko" />
       {status === "memuat" ? (
         <div className="absolute inset-0 grid place-items-center bg-surface-sunken">

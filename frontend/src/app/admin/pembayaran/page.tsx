@@ -78,7 +78,7 @@ export default async function HalamanPembayaranAdmin({ searchParams }: PageProps
                 {daftar.map((item) => (
                   <tr key={item.pembayaran.id} className="align-middle hover:bg-surface-sunken/50">
                     <td className="px-5 py-4">
-                      <p className="font-mono font-bold text-ink">{item.booking.kode}</p>
+                      <p className="font-mono font-bold text-text">{item.booking.kode}</p>
                       <p className="text-text-muted">
                         {item.siswa ? `${item.siswa.nama} (${labelKelas(item.siswa.jenjang, item.siswa.kelas)})` : "Siswa"}
                       </p>

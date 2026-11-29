@@ -44,7 +44,7 @@ export default async function HalamanKelasAdmin() {
             {sesiTanpaMeet.map((item) => (
               <div
                 key={item.sesi.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface p-4 text-ink"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface p-4 text-text"
               >
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex items-center gap-2 font-semibold">

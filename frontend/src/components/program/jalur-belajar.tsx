@@ -78,7 +78,7 @@ export function JalurBelajar({ slugTersedia }: { slugTersedia: string[] }) {
           <Compass aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
           <span>
             <span className="font-bold">Tertarik informatika tapi belum tahu bidangnya?</span> Kerjakan{" "}
-            <Link href="/tes-minat" className="font-bold text-primary underline-offset-4 hover:underline">
+            <Link href="/tes-minat" className="font-bold text-primary-di-subtle underline-offset-4 hover:underline">
               Tes Minat gratis
             </Link>
             , lalu ikuti Simulasi Jurusan IT. Rapornya menentukan level Kelas Reguler yang paling cocok untuk diperdalam.
