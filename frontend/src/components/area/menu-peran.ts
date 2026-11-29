@@ -1,4 +1,5 @@
 import {
+  Activity,
   AlertTriangle,
   Banknote,
   Blocks,
@@ -100,6 +101,7 @@ export const MENU_PERAN: Partial<Record<Peran, ItemMenu[]>> = {
     { href: "/admin/program", label: "Program", ikon: Blocks, grup: "Akademik & keuangan" },
     { href: "/admin/honor", label: "Honor", ikon: Banknote, grup: "Akademik & keuangan", angka: "honor_belum_dibayar" },
     { href: "/admin/pengaturan", label: "Pengaturan", ikon: Settings, grup: "Sistem" },
+    { href: "/admin/log-user", label: "Log user", ikon: Activity, grup: "Sistem" },
     { href: "/admin/log", label: "Log aksi", ikon: ClipboardList, grup: "Sistem" },
   ],
 };

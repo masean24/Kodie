@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ambilLogAdmin } from "@/lib/api/admin";
 import { formatTanggalJam } from "@/lib/format";
 import { Kartu, Lencana, StateKosong } from "@/components/ui/dasar";
+import { TombolTautan } from "@/components/ui/tombol";
 
 export const metadata: Metadata = { title: "Log aksi admin" };
 
@@ -17,13 +18,18 @@ export default async function HalamanLogAdmin() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-32 leading-[38px] font-extrabold md:text-40 md:leading-[46px]">
-          Log aksi admin
-        </h1>
-        <p className="mt-2 text-text-muted">
-          50 catatan aktivitas terbaru admin untuk transparansi verifikasi, honor, dan perubahan pengaturan.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-32 leading-[38px] font-extrabold md:text-40 md:leading-[46px]">
+            Log aksi admin
+          </h1>
+          <p className="mt-2 text-text-muted">
+            50 catatan aktivitas terbaru admin untuk transparansi verifikasi, honor, dan perubahan pengaturan.
+          </p>
+        </div>
+        <TombolTautan href="/admin/log-user" varian="kedua" className="shrink-0">
+          Log &amp; aktivitas user
+        </TombolTautan>
       </div>
 
       {daftar.length === 0 ? (

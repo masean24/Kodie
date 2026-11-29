@@ -1,6 +1,7 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
-import type { Pengguna } from "@/types/database";
+import type { AksiLogUser, Pengguna } from "@/types/database";
+import { ringkasPerangkat } from "@/lib/aktivitas-user";
 import { akunMock } from "@/lib/mock/akun";
 import { pengajarMock } from "@/lib/mock/data";
 import { storeMock } from "@/lib/mock/store";
@@ -109,17 +110,83 @@ export async function ambilPenggunaSaya(): Promise<Pengguna | null> {
   return (data as Pengguna | null) ?? null;
 }
 
+/** Daftar email per id pengguna mock untuk tampilan admin mode mock. */
+export function daftarEmailPenggunaMock(): Record<string, string> {
+  const peta: Record<string, string> = {};
+  for (const a of [...akunMock, ...akunBaruMock]) {
+    peta[a.pengguna.id] = a.email;
+  }
+  return peta;
+}
+
+async function bacaPerangkatDariHeader(): Promise<string | null> {
+  try {
+    const h = await headers();
+    return ringkasPerangkat(h.get("user-agent"));
+  } catch {
+    return null;
+  }
+}
+
+function catatAktivitasMock(userId: string, aksi: AksiLogUser, perangkat: string | null) {
+  const sekarang = new Date().toISOString();
+  const store = storeMock();
+  const lama = store.aktivitasPengguna[userId];
+  if (aksi === "login" || aksi === "daftar") {
+    store.aktivitasPengguna[userId] = {
+      terakhir_login_pada: sekarang,
+      terakhir_aktif_pada: sekarang,
+      terakhir_logout_pada: lama?.terakhir_logout_pada ?? null,
+      perangkat_terakhir: perangkat ?? lama?.perangkat_terakhir ?? null,
+    };
+  } else {
+    store.aktivitasPengguna[userId] = {
+      terakhir_login_pada: lama?.terakhir_login_pada ?? null,
+      terakhir_aktif_pada: lama?.terakhir_aktif_pada ?? null,
+      terakhir_logout_pada: sekarang,
+      perangkat_terakhir: perangkat ?? lama?.perangkat_terakhir ?? null,
+    };
+  }
+  store.logAktivitasUser.unshift({
+    id: crypto.randomUUID(),
+    pengguna_id: userId,
+    aksi,
+    perangkat,
+    sumber: "web",
+    dibuat_pada: sekarang,
+  });
+}
+
+async function catatAktivitasSupabase(
+  supabase: Awaited<ReturnType<typeof buatClientServer>>,
+  aksi: AksiLogUser,
+  perangkat: string | null,
+) {
+  try {
+    await supabase.rpc("catat_aktivitas_user", {
+      p_aksi: aksi,
+      p_perangkat: perangkat ?? undefined,
+      p_sumber: "web",
+    });
+  } catch {
+    // Log aktivitas gagal tidak boleh menghalangi proses login/daftar/keluar pengguna.
+  }
+}
+
 /** Lempar Error berisi kode (lib/errors.ts) jika gagal. */
 export async function masuk({ email, password }: InputMasuk): Promise<Pengguna> {
+  const perangkat = await bacaPerangkatDariHeader();
   if (pakaiMock) {
     const akun = [...akunMock, ...akunBaruMock].find((a) => a.email === email.toLowerCase());
     if (!akun || akun.password !== password) throw new Error("LOGIN_GAGAL");
+    catatAktivitasMock(akun.pengguna.id, "login", perangkat);
     await tulisCookieMock(akun.pengguna);
     return akun.pengguna;
   }
   const supabase = await buatClientServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw new Error(kodeErrorAuth(error));
+  await catatAktivitasSupabase(supabase, "login", perangkat);
   await tandaiSesi(true);
   const p = await ambilPenggunaSaya();
   if (!p) throw new Error("UMUM");
@@ -132,6 +199,7 @@ export async function masuk({ email, password }: InputMasuk): Promise<Pengguna> 
  */
 export async function daftar(input: InputDaftar): Promise<{ pengguna: Pengguna | null }> {
   const email = input.email.toLowerCase();
+  const perangkat = await bacaPerangkatDariHeader();
   if (pakaiMock) {
     if ([...akunMock, ...akunBaruMock].some((a) => a.email === email)) throw new Error("EMAIL_SUDAH_DIPAKAI");
     const pengguna: Pengguna = {
@@ -183,6 +251,7 @@ export async function daftar(input: InputDaftar): Promise<{ pengguna: Pengguna |
         diverifikasi_oleh: null,
       });
     }
+    catatAktivitasMock(pengguna.id, "daftar", perangkat);
     await tulisCookieMock(pengguna);
     return { pengguna };
   }
@@ -196,13 +265,20 @@ export async function daftar(input: InputDaftar): Promise<{ pengguna: Pengguna |
   // Jika konfirmasi email aktif, email terdaftar dikembalikan tanpa identitas dan tanpa error.
   if (data.user && data.user.identities?.length === 0) throw new Error("EMAIL_SUDAH_DIPAKAI");
   if (!data.session) return { pengguna: null };
+  await catatAktivitasSupabase(supabase, "daftar", perangkat);
   await tandaiSesi(true);
   return { pengguna: await ambilPenggunaSaya() };
 }
 
 export async function keluar(): Promise<void> {
-  if (pakaiMock) return tulisCookieMock(null);
+  const perangkat = await bacaPerangkatDariHeader();
+  if (pakaiMock) {
+    const p = bacaCookieMock((await cookies()).get(COOKIE_MOCK)?.value);
+    if (p) catatAktivitasMock(p.id, "logout", perangkat);
+    return tulisCookieMock(null);
+  }
   const supabase = await buatClientServer();
+  await catatAktivitasSupabase(supabase, "logout", perangkat);
   await supabase.auth.signOut({ scope: "local" });
   await tandaiSesi(false);
 }

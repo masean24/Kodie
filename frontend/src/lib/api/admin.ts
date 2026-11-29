@@ -2,8 +2,11 @@ import { connection } from "next/server";
 import type {
   AdminRingkasan,
   Booking,
+  DataLogAktivitasUser,
   Honor,
   ItemPendaftarTrialAdmin,
+  ItemRiwayatLogUser,
+  ItemStatusUserAdmin,
   KelasKatalog,
   LaporanMasalah,
   LogAdmin,
@@ -26,6 +29,7 @@ import {
   urutkanLaporanMasalah,
   type UrutanAntrean,
 } from "@/lib/admin";
+import { hitungLogAktivitasMock } from "@/lib/aktivitas-user";
 import { STATUS_AKTIF } from "@/lib/booking";
 import { buatKelasMock, programMock } from "@/lib/mock/data";
 import { storeMock } from "@/lib/mock/store";
@@ -35,7 +39,7 @@ import type {
   InputUbahKelasAdmin,
   InputUbahProgram,
 } from "@/lib/validasi/admin";
-import { ambilPenggunaSaya, daftarPenggunaMock } from "./auth";
+import { ambilPenggunaSaya, daftarEmailPenggunaMock, daftarPenggunaMock } from "./auth";
 import type { SiswaRingkas } from "./booking";
 import { ambilKelasByIds } from "./kelas";
 import { lemparJikaError, pakaiMock } from "./sumber";
@@ -1008,4 +1012,39 @@ export async function ambilLogAdmin(batas = 50): Promise<LogAdminItem[]> {
     log,
     adminNama: uMap.get(log.admin_id) ?? "Admin",
   }));
+}
+
+export async function ambilLogAktivitasUserAdmin(batas = 60): Promise<DataLogAktivitasUser> {
+  await wajibAdmin();
+  if (pakaiMock) {
+    const store = storeMock();
+    return hitungLogAktivitasMock({
+      sekarang: new Date(),
+      pengguna: daftarPenggunaMock(),
+      emailByUserId: daftarEmailPenggunaMock(),
+      aktivitasByUserId: store.aktivitasPengguna,
+      riwayat: store.logAktivitasUser,
+      batas,
+    });
+  }
+
+  const supabase = await buatClientServer();
+  const { data, error } = await supabase.rpc("admin_log_aktivitas_user", { p_batas: batas });
+  lemparJikaError(error);
+
+  const raw = (data ?? {}) as Partial<DataLogAktivitasUser>;
+  const daftarUser: ItemStatusUserAdmin[] = Array.isArray(raw.daftar_user) ? raw.daftar_user : [];
+  const riwayatLog: ItemRiwayatLogUser[] = Array.isArray(raw.riwayat_log) ? raw.riwayat_log : [];
+
+  return {
+    ringkasan: {
+      total_user: raw.ringkasan?.total_user ?? 0,
+      sedang_aktif: raw.ringkasan?.sedang_aktif ?? 0,
+      baru_login_24j: raw.ringkasan?.baru_login_24j ?? 0,
+      belum_pernah_login: raw.ringkasan?.belum_pernah_login ?? 0,
+      total_event_log: raw.ringkasan?.total_event_log ?? 0,
+    },
+    daftar_user: daftarUser,
+    riwayat_log: riwayatLog,
+  };
 }

@@ -130,6 +130,10 @@ export interface Pengguna {
   dibuat_pada: string;
   /** Waktu persetujuan Kebijakan Privasi saat daftar (migration 12). */
   privasi_disetujui_pada?: string | null;
+  terakhir_login_pada?: string | null;
+  terakhir_aktif_pada?: string | null;
+  terakhir_logout_pada?: string | null;
+  perangkat_terakhir?: string | null;
 }
 
 export interface Siswa {
@@ -566,6 +570,50 @@ export interface LogAdmin {
   target_id: string;
   detail: Record<string, unknown> | string | null;
   dibuat_pada: string;
+}
+
+export type StatusKehadiranUser = "sedang_aktif" | "baru_login" | "sudah_keluar" | "offline" | "belum_pernah";
+export type AksiLogUser = "login" | "daftar" | "logout";
+
+export interface ItemStatusUserAdmin {
+  id: string;
+  nama: string;
+  email: string | null;
+  peran: Peran;
+  status_akun: StatusPengguna;
+  status_kehadiran: StatusKehadiranUser;
+  terakhir_login_pada: string | null;
+  terakhir_aktif_pada: string | null;
+  terakhir_logout_pada: string | null;
+  perangkat_terakhir: string | null;
+  sesi_auth_aktif: number;
+  dibuat_pada: string;
+}
+
+export interface ItemRiwayatLogUser {
+  id: string;
+  pengguna_id: string;
+  nama: string;
+  email: string | null;
+  peran: Peran;
+  aksi: AksiLogUser;
+  perangkat: string | null;
+  sumber: string;
+  dibuat_pada: string;
+}
+
+export interface RingkasanLogUser {
+  total_user: number;
+  sedang_aktif: number;
+  baru_login_24j: number;
+  belum_pernah_login: number;
+  total_event_log: number;
+}
+
+export interface DataLogAktivitasUser {
+  ringkasan: RingkasanLogUser;
+  daftar_user: ItemStatusUserAdmin[];
+  riwayat_log: ItemRiwayatLogUser[];
 }
 
 // ============================================================================
@@ -1266,6 +1314,48 @@ export type Database = {
           },
         ]
       }
+      log_aktivitas_user: {
+        Row: {
+          aksi: string
+          dibuat_pada: string
+          id: string
+          pengguna_id: string
+          perangkat: string | null
+          sumber: string
+        }
+        Insert: {
+          aksi: string
+          dibuat_pada?: string
+          id?: string
+          pengguna_id: string
+          perangkat?: string | null
+          sumber?: string
+        }
+        Update: {
+          aksi?: string
+          dibuat_pada?: string
+          id?: string
+          pengguna_id?: string
+          perangkat?: string | null
+          sumber?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "log_aktivitas_user_pengguna_id_fkey"
+            columns: ["pengguna_id"]
+            isOneToOne: false
+            referencedRelation: "pengajar_publik"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "log_aktivitas_user_pengguna_id_fkey"
+            columns: ["pengguna_id"]
+            isOneToOne: false
+            referencedRelation: "pengguna"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifikasi: {
         Row: {
           dibaca_pada: string | null
@@ -1479,8 +1569,12 @@ export type Database = {
           nama: string
           no_wa: string | null
           peran: Database["public"]["Enums"]["peran_pengguna"]
+          perangkat_terakhir: string | null
           privasi_disetujui_pada: string
           status: Database["public"]["Enums"]["status_pengguna"]
+          terakhir_aktif_pada: string | null
+          terakhir_login_pada: string | null
+          terakhir_logout_pada: string | null
         }
         Insert: {
           dibuat_pada?: string
@@ -1488,8 +1582,12 @@ export type Database = {
           nama: string
           no_wa?: string | null
           peran: Database["public"]["Enums"]["peran_pengguna"]
+          perangkat_terakhir?: string | null
           privasi_disetujui_pada?: string
           status: Database["public"]["Enums"]["status_pengguna"]
+          terakhir_aktif_pada?: string | null
+          terakhir_login_pada?: string | null
+          terakhir_logout_pada?: string | null
         }
         Update: {
           dibuat_pada?: string
@@ -1497,8 +1595,12 @@ export type Database = {
           nama?: string
           no_wa?: string | null
           peran?: Database["public"]["Enums"]["peran_pengguna"]
+          perangkat_terakhir?: string | null
           privasi_disetujui_pada?: string
           status?: Database["public"]["Enums"]["status_pengguna"]
+          terakhir_aktif_pada?: string | null
+          terakhir_login_pada?: string | null
+          terakhir_logout_pada?: string | null
         }
         Relationships: []
       }
@@ -2682,6 +2784,7 @@ export type Database = {
         Args: { p_percakapan_id: string }
         Returns: Json
       }
+      admin_log_aktivitas_user: { Args: { p_batas?: number }; Returns: Json }
       admin_nonaktifkan_pengguna: {
         Args: { p_alasan: string; p_pengguna_id: string }
         Returns: Json
@@ -2775,6 +2878,10 @@ export type Database = {
           source_url: string
           vec_sim: number
         }[]
+      }
+      catat_aktivitas_user: {
+        Args: { p_aksi: string; p_perangkat?: string; p_sumber?: string }
+        Returns: boolean
       }
       cron_coba_ulang_meet: { Args: never; Returns: undefined }
       cron_kedaluwarsa_booking: { Args: never; Returns: undefined }

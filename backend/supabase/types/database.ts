@@ -652,6 +652,48 @@ export type Database = {
           },
         ]
       }
+      log_aktivitas_user: {
+        Row: {
+          aksi: string
+          dibuat_pada: string
+          id: string
+          pengguna_id: string
+          perangkat: string | null
+          sumber: string
+        }
+        Insert: {
+          aksi: string
+          dibuat_pada?: string
+          id?: string
+          pengguna_id: string
+          perangkat?: string | null
+          sumber?: string
+        }
+        Update: {
+          aksi?: string
+          dibuat_pada?: string
+          id?: string
+          pengguna_id?: string
+          perangkat?: string | null
+          sumber?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "log_aktivitas_user_pengguna_id_fkey"
+            columns: ["pengguna_id"]
+            isOneToOne: false
+            referencedRelation: "pengajar_publik"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "log_aktivitas_user_pengguna_id_fkey"
+            columns: ["pengguna_id"]
+            isOneToOne: false
+            referencedRelation: "pengguna"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifikasi: {
         Row: {
           dibaca_pada: string | null
@@ -865,8 +907,12 @@ export type Database = {
           nama: string
           no_wa: string | null
           peran: Database["public"]["Enums"]["peran_pengguna"]
+          perangkat_terakhir: string | null
           privasi_disetujui_pada: string
           status: Database["public"]["Enums"]["status_pengguna"]
+          terakhir_aktif_pada: string | null
+          terakhir_login_pada: string | null
+          terakhir_logout_pada: string | null
         }
         Insert: {
           dibuat_pada?: string
@@ -874,8 +920,12 @@ export type Database = {
           nama: string
           no_wa?: string | null
           peran: Database["public"]["Enums"]["peran_pengguna"]
+          perangkat_terakhir?: string | null
           privasi_disetujui_pada?: string
           status: Database["public"]["Enums"]["status_pengguna"]
+          terakhir_aktif_pada?: string | null
+          terakhir_login_pada?: string | null
+          terakhir_logout_pada?: string | null
         }
         Update: {
           dibuat_pada?: string
@@ -883,8 +933,12 @@ export type Database = {
           nama?: string
           no_wa?: string | null
           peran?: Database["public"]["Enums"]["peran_pengguna"]
+          perangkat_terakhir?: string | null
           privasi_disetujui_pada?: string
           status?: Database["public"]["Enums"]["status_pengguna"]
+          terakhir_aktif_pada?: string | null
+          terakhir_login_pada?: string | null
+          terakhir_logout_pada?: string | null
         }
         Relationships: []
       }
@@ -2068,6 +2122,7 @@ export type Database = {
         Args: { p_percakapan_id: string }
         Returns: Json
       }
+      admin_log_aktivitas_user: { Args: { p_batas?: number }; Returns: Json }
       admin_nonaktifkan_pengguna: {
         Args: { p_alasan: string; p_pengguna_id: string }
         Returns: Json
@@ -2161,6 +2216,10 @@ export type Database = {
           source_url: string
           vec_sim: number
         }[]
+      }
+      catat_aktivitas_user: {
+        Args: { p_aksi: string; p_perangkat?: string; p_sumber?: string }
+        Returns: boolean
       }
       cron_coba_ulang_meet: { Args: never; Returns: undefined }
       cron_kedaluwarsa_booking: { Args: never; Returns: undefined }

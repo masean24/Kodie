@@ -9,6 +9,7 @@ import { Footer } from "./footer";
 import { LoncengNotifikasi } from "./lonceng-notifikasi";
 import { AnimasiElemen } from "./animasi-elemen";
 import { MenuAkun, MenuAkunPonsel } from "./menu-akun";
+import { PelacakAktivitas } from "./pelacak-aktivitas";
 
 function TombolTamu({ ponsel }: { ponsel?: boolean }) {
   return (
@@ -75,6 +76,12 @@ async function LoncengHeaderPonsel() {
   );
 }
 
+async function PantauAktivitas() {
+  const p = await ambilPenggunaSaya();
+  if (!p) return null;
+  return <PelacakAktivitas penggunaId={p.id} />;
+}
+
 /** Header + main + footer untuk semua halaman. */
 export function KerangkaSitus({ children, ruangBawah }: { children: ReactNode; ruangBawah?: boolean }) {
   return (
@@ -103,6 +110,9 @@ export function KerangkaSitus({ children, ruangBawah }: { children: ReactNode; r
       <AnimasiElemen />
       <Suspense fallback={null}>
         <ChatbotSitus />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PantauAktivitas />
       </Suspense>
       {ruangBawah ? <div aria-hidden className="tanpa-cetak h-16 lg:hidden" /> : null}
     </>

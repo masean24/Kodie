@@ -998,7 +998,68 @@ async function main() {
         Array.isArray(statObj?.trial?.daftar_terbaru),
       'RPC admin_statistik_platform mengembalikan rincian pengguna, pendapatan bagi hasil, dan pendaftar trial',
     );
+
+    // 7G. Sistem log & kehadiran user (Migration 19)
+    const { data: anonUserLogRows } = await anon.from('log_aktivitas_user').select('id');
+    assert((anonUserLogRows?.length ?? 0) === 0, 'Tamu TIDAK bisa membaca tabel log_aktivitas_user');
+
+    const { data: ortuUserLogRows } = await ortu1.from('log_aktivitas_user').select('id');
+    assert((ortuUserLogRows?.length ?? 0) === 0, 'Non-admin TIDAK bisa membaca log_aktivitas_user');
+
+    const { error: ortuLogAdminRpcErr } = await ortu1.rpc('admin_log_aktivitas_user');
+    assert(
+      ortuLogAdminRpcErr?.message === 'TIDAK_BERHAK',
+      'Non-admin ditolak memanggil RPC admin_log_aktivitas_user dengan TIDAK_BERHAK',
+    );
+
+    const { error: spoofLoginTsErr } = await ortu1
+      .from('pengguna')
+      .update({ terakhir_login_pada: '2026-01-01T00:00:00Z' })
+      .eq('id', ortu1Id);
+    assert(
+      spoofLoginTsErr?.message === 'TIDAK_BERHAK',
+      'Trigger menolak pengguna memalsukan terakhir_login_pada secara langsung',
+    );
+
+    const { error: invalidAksiErr } = await ortu1.rpc('catat_aktivitas_user', {
+      p_aksi: 'hapus_semua',
+    });
+    assert(
+      invalidAksiErr?.message === 'VALIDASI_GAGAL',
+      'RPC catat_aktivitas_user menolak aksi tidak dikenal dengan VALIDASI_GAGAL',
+    );
+
+    const { error: logLoginErr } = await ortu1.rpc('catat_aktivitas_user', {
+      p_aksi: 'login',
+      p_perangkat: 'Chrome · Windows',
+      p_sumber: 'qa_test',
+    });
+    assert(!logLoginErr, 'Pengguna terautentikasi berhasil mencatat aktivitas login');
+
+    const { data: adminLogUserData, error: adminLogUserErr } = await admin.rpc(
+      'admin_log_aktivitas_user',
+      { p_batas: 25 },
+    );
+    const adminLogUserObj = adminLogUserData as {
+      ringkasan?: { total_user?: number; sedang_aktif?: number; total_event_log?: number };
+      daftar_user?: Array<{ id?: string; status_kehadiran?: string; perangkat_terakhir?: string | null }>;
+      riwayat_log?: Array<{ pengguna_id?: string; aksi?: string; sumber?: string }>;
+    } | null;
+    const ortuStatusEntry = adminLogUserObj?.daftar_user?.find((u) => u.id === ortu1Id);
+    const ortuLogEntry = adminLogUserObj?.riwayat_log?.find(
+      (l) => l.pengguna_id === ortu1Id && l.sumber === 'qa_test',
+    );
+    assert(
+      !adminLogUserErr &&
+        (adminLogUserObj?.ringkasan?.total_user ?? 0) >= 7 &&
+        (adminLogUserObj?.ringkasan?.sedang_aktif ?? 0) >= 1 &&
+        ortuStatusEntry?.status_kehadiran === 'sedang_aktif' &&
+        ortuStatusEntry?.perangkat_terakhir === 'Chrome · Windows' &&
+        ortuLogEntry?.aksi === 'login',
+      'RPC admin_log_aktivitas_user menampilkan status sedang_aktif dan riwayat login user',
+    );
   } finally {
+    await service.from('log_aktivitas_user').delete().eq('sumber', 'qa_test');
     await service.from('profil_pengajar').update({ slug: 'dimas-putra-mahendra' }).eq('pengguna_id', pengajarPendingId);
     await service.from('pengalaman_pengajar').delete().eq('pengajar_id', pengajarPendingId);
     await service.from('sertifikat_pengajar').delete().eq('pengajar_id', pengajarPendingId);

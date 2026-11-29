@@ -4,6 +4,7 @@
  * Hanya dipakai di server.
  */
 import type {
+  AksiLogUser,
   Booking,
   DetailProfilPengajar,
   KodeReferral,
@@ -25,6 +26,7 @@ import type {
   Siswa,
   StatusPengguna,
 } from "@/types/database";
+import type { CatatanAktivitasStore } from "@/lib/aktivitas-user";
 import {
   KONFIGURASI_CHATBOT_DEFAULT,
   type KonfigurasiChatbot,
@@ -79,6 +81,16 @@ type Store = {
   kodeReferral: KodeReferral[];
   /** Pengalaman & sertifikat per pengajar_id (spesifikasi 2026-11-28). */
   detailPengajar: Record<string, DetailProfilPengajar>;
+  /** Status kehadiran & riwayat login/logout user pada mode mock. */
+  aktivitasPengguna: Record<string, CatatanAktivitasStore>;
+  logAktivitasUser: {
+    id: string;
+    pengguna_id: string;
+    aksi: AksiLogUser;
+    perangkat: string | null;
+    sumber: string;
+    dibuat_pada: string;
+  }[];
 };
 
 const ORTU = "00000000-0000-4000-c000-000000000001";
@@ -740,6 +752,66 @@ function awal(): Store {
         ],
       },
     },
+    aktivitasPengguna: {
+      [ORTU]: {
+        terakhir_login_pada: new Date(sekarang - 18 * menit).toISOString(),
+        terakhir_aktif_pada: new Date(sekarang - 2 * menit).toISOString(),
+        terakhir_logout_pada: null,
+        perangkat_terakhir: "Chrome · Windows",
+      },
+      [PENGAJAR_VERIFIED]: {
+        terakhir_login_pada: new Date(sekarang - 2 * jam).toISOString(),
+        terakhir_aktif_pada: new Date(sekarang - 45 * menit).toISOString(),
+        terakhir_logout_pada: null,
+        perangkat_terakhir: "Safari · iPhone",
+      },
+      [SISWA_RAKA]: {
+        terakhir_login_pada: new Date(sekarang - 5 * jam).toISOString(),
+        terakhir_aktif_pada: new Date(sekarang - 4 * jam).toISOString(),
+        terakhir_logout_pada: new Date(sekarang - 3 * jam).toISOString(),
+        perangkat_terakhir: "Chrome · Android",
+      },
+      [ADMIN_MOCK]: {
+        terakhir_login_pada: new Date(sekarang - 10 * menit).toISOString(),
+        terakhir_aktif_pada: new Date(sekarang - 1 * menit).toISOString(),
+        terakhir_logout_pada: null,
+        perangkat_terakhir: "Edge · Windows",
+      },
+    },
+    logAktivitasUser: [
+      {
+        id: "00000000-0000-4000-e100-000000000001",
+        pengguna_id: ADMIN_MOCK,
+        aksi: "login",
+        perangkat: "Edge · Windows",
+        sumber: "web",
+        dibuat_pada: new Date(sekarang - 10 * menit).toISOString(),
+      },
+      {
+        id: "00000000-0000-4000-e100-000000000002",
+        pengguna_id: ORTU,
+        aksi: "login",
+        perangkat: "Chrome · Windows",
+        sumber: "web",
+        dibuat_pada: new Date(sekarang - 18 * menit).toISOString(),
+      },
+      {
+        id: "00000000-0000-4000-e100-000000000003",
+        pengguna_id: PENGAJAR_VERIFIED,
+        aksi: "login",
+        perangkat: "Safari · iPhone",
+        sumber: "web",
+        dibuat_pada: new Date(sekarang - 2 * jam).toISOString(),
+      },
+      {
+        id: "00000000-0000-4000-e100-000000000004",
+        pengguna_id: SISWA_RAKA,
+        aksi: "logout",
+        perangkat: "Chrome · Android",
+        sumber: "web",
+        dibuat_pada: new Date(sekarang - 3 * jam).toISOString(),
+      },
+    ],
   };
 }
 
@@ -759,7 +831,9 @@ export function storeMock(): Store {
     g.__kodieMock.percakapanChat === undefined ||
     g.__kodieMock.pesanChat === undefined ||
     g.__kodieMock.kodeReferral === undefined ||
-    g.__kodieMock.detailPengajar === undefined
+    g.__kodieMock.detailPengajar === undefined ||
+    g.__kodieMock.aktivitasPengguna === undefined ||
+    g.__kodieMock.logAktivitasUser === undefined
   ) {
     const isi = awal();
     g.__kodieMock.booking ??= isi.booking;
@@ -788,6 +862,8 @@ export function storeMock(): Store {
     g.__kodieMock.pesanChat ??= isi.pesanChat;
     g.__kodieMock.kodeReferral ??= isi.kodeReferral;
     g.__kodieMock.detailPengajar ??= isi.detailPengajar;
+    g.__kodieMock.aktivitasPengguna ??= isi.aktivitasPengguna;
+    g.__kodieMock.logAktivitasUser ??= isi.logAktivitasUser;
   }
   return g.__kodieMock;
 }
