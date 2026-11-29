@@ -112,7 +112,7 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
                       }}
                       className="size-5 shrink-0 accent-primary"
                     />
-                    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-subtle text-sm font-display font-semibold text-primary">
+                    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-subtle text-sm font-display font-semibold text-primary-di-subtle">
                       {inisialNama(k.nama)}
                     </span>
                     <span className="min-w-0 flex-1">

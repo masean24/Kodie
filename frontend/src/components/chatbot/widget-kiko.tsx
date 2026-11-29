@@ -997,7 +997,7 @@ export function WidgetKiko({
           {dalamModeAdmin ? (
             <div
               aria-live="polite"
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary-subtle px-4 py-2 text-sm font-semibold text-primary"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary-subtle px-4 py-2 text-sm font-semibold text-primary-di-subtle"
             >
               <span>
                 {statusPercakapan === "ditangani_admin"
@@ -1144,7 +1144,7 @@ export function WidgetKiko({
                               <Link
                                 key={`${m.id}-cit-${s.index}`}
                                 href={href}
-                                className="rounded-full bg-primary-subtle px-2 py-0.5 text-sm font-semibold text-primary hover:underline"
+                                className="rounded-full bg-primary-subtle px-2 py-0.5 text-sm font-semibold text-primary-di-subtle hover:underline"
                               >
                                 {label}
                               </Link>
@@ -1154,7 +1154,7 @@ export function WidgetKiko({
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-full bg-primary-subtle px-2 py-0.5 text-sm font-semibold text-primary hover:underline"
+                                className="rounded-full bg-primary-subtle px-2 py-0.5 text-sm font-semibold text-primary-di-subtle hover:underline"
                               >
                                 {label}
                               </a>

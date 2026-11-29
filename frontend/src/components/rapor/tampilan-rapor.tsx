@@ -92,7 +92,7 @@ export function DetailRapor({ item, basePath }: { item: RaporRinci; basePath: "/
       </div>
 
       <section aria-labelledby="judul-rekomendasi" className="rounded-card bg-primary-subtle p-6">
-        <p id="judul-rekomendasi" className="flex items-center gap-2 font-bold text-primary">
+        <p id="judul-rekomendasi" className="flex items-center gap-2 font-bold text-primary-di-subtle">
           <GraduationCap aria-hidden className="size-5" /> Bidang yang paling direkomendasikan pengajar
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">

@@ -57,7 +57,7 @@ export function TampilanPlaybook({ playbook, durasiMenit }: { playbook: Playbook
                   <span
                     className={cx(
                       "w-20 shrink-0 rounded-md px-2 py-2 text-center font-bold tabular-nums",
-                      seg.utama ? "bg-primary text-primary-foreground" : "bg-primary-subtle text-primary",
+                      seg.utama ? "bg-primary text-primary-foreground" : "bg-primary-subtle text-primary-di-subtle",
                     )}
                   >
                     {seg.waktu}

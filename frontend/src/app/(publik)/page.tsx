@@ -158,7 +158,7 @@ function MengapaKodie() {
                 </div>
                 <ArrowRight aria-hidden className="hidden size-6 text-text-muted md:block" />
                 <div className="rounded-card-sm bg-primary-subtle p-3 md:p-5">
-                  <p className="text-sm font-bold text-primary">Solusi Kodie</p>
+                  <p className="text-sm font-bold text-primary-di-subtle">Solusi Kodie</p>
                   <p className="mt-1 text-base font-bold leading-snug text-text md:text-lg">{m.solusi}</p>
                 </div>
               </article>
@@ -376,8 +376,8 @@ const KEUNGGULAN: { ikon: LucideIcon; label: string; judul: string; ket: string;
     judul: "Fokus dan interaktif",
     ketPendek: "Maks. 10 siswa SD dan 15 siswa SMP–SMA, jadi setiap anak sempat bertanya.",
     ket: "Maksimal 10 siswa untuk SD dan 15 siswa untuk SMP–SMA, jadi setiap anak sempat bertanya dan dibantu saat praktik.",
-    warnaIkon: "bg-primary-subtle text-primary",
-    warnaLabel: "bg-primary-subtle text-primary",
+    warnaIkon: "bg-primary-subtle text-primary-di-subtle",
+    warnaLabel: "bg-primary-subtle text-primary-di-subtle",
   },
   {
     ikon: ShieldCheck,

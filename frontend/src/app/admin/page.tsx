@@ -460,7 +460,7 @@ export default async function DashboardAdmin() {
               className="group flex flex-col justify-between gap-3 rounded-card bg-surface p-4 transition-colors hover:bg-surface-sunken"
             >
               <div className="flex flex-col gap-2">
-                <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary-subtle text-primary">
+                <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary-subtle text-primary-di-subtle">
                   <m.ikon className="size-4" />
                 </span>
                 <h3 className="font-display text-base font-semibold group-hover:underline">{m.judul}</h3>

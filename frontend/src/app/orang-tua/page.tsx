@@ -53,7 +53,7 @@ export default async function DashboardOrangTua() {
                   const h = hasil[a.id];
                   return (
                     <li key={a.id} className="flex items-start gap-3">
-                      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-subtle text-sm font-display font-semibold text-primary">
+                      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-subtle text-sm font-display font-semibold text-primary-di-subtle">
                         {inisialNama(a.nama)}
                       </span>
                       <div>

@@ -82,7 +82,7 @@ function renderInline(
               key={k}
               href={urlAman}
               title={sumber.title}
-              className="mx-0.5 inline-flex items-center rounded-full bg-primary-subtle px-1.5 py-0.5 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+              className="mx-0.5 inline-flex items-center rounded-full bg-primary-subtle px-1.5 py-0.5 text-sm font-bold text-primary-di-subtle hover:bg-primary hover:text-primary-foreground"
             >
               {idx}
             </Link>
@@ -93,7 +93,7 @@ function renderInline(
               target="_blank"
               rel="noopener noreferrer"
               title={sumber.title}
-              className="mx-0.5 inline-flex items-center rounded-full bg-primary-subtle px-1.5 py-0.5 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+              className="mx-0.5 inline-flex items-center rounded-full bg-primary-subtle px-1.5 py-0.5 text-sm font-bold text-primary-di-subtle hover:bg-primary hover:text-primary-foreground"
             >
               {idx}
             </a>

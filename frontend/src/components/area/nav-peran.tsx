@@ -173,7 +173,7 @@ function DaftarPonsel({ peran, pathname, angka }: { peran: Peran; pathname: stri
                     onClick={() => setBuka(false)}
                     className={cx(
                       "flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 py-2 text-17 leading-[27px] transition-colors",
-                      aktif ? "bg-accent-subtle font-bold text-primary" : "text-text hover:bg-surface-sunken",
+                      aktif ? "bg-accent-subtle font-bold text-primary-di-subtle" : "text-text hover:bg-surface-sunken",
                     )}
                   >
                     <m.ikon aria-hidden className="size-5 shrink-0" />

@@ -651,7 +651,7 @@ function IsiKodieLab() {
             className={cx(
               "flex min-h-touch items-center gap-2 rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors",
               panelMentorBuka
-                ? "border-primary bg-primary-subtle text-primary"
+                ? "border-primary bg-primary-subtle text-primary-di-subtle"
                 : "border-border-strong bg-surface text-text hover:bg-surface-sunken",
             )}
           >

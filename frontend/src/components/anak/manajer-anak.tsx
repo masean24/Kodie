@@ -139,7 +139,7 @@ export function ManajerAnak({ anak, hasilMinat }: { anak: Siswa[]; hasilMinat: R
             return (
               <li key={s.id} className="rounded-card bg-surface p-6">
                 <div className="flex flex-wrap items-start gap-4">
-                  <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle font-display font-semibold text-primary">
+                  <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-subtle font-display font-semibold text-primary-di-subtle">
                     {inisialNama(s.nama)}
                   </span>
                   <div className="min-w-0 flex-1">

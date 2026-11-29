@@ -39,7 +39,7 @@ export function KartuProgramRingkas({ p }: { p: Program }) {
       href={`/program/${p.slug}`}
       className="flex h-full w-full min-w-0 flex-col gap-1 rounded-card-sm border border-border bg-surface p-3.5 shadow-kartu transition-colors hover:border-primary"
     >
-      <span aria-hidden className="mb-1.5 grid size-9 place-items-center rounded-xl bg-primary-subtle text-primary">
+      <span aria-hidden className="mb-1.5 grid size-9 place-items-center rounded-xl bg-primary-subtle text-primary-di-subtle">
         <Ikon className="size-5" />
       </span>
       <h3 className="text-base font-bold leading-snug [overflow-wrap:anywhere]">{p.nama}</h3>

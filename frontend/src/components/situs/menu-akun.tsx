@@ -15,7 +15,7 @@ function Inisial({ nama }: { nama: string }) {
     .map((k) => k[0]?.toUpperCase() ?? "")
     .join("");
   return (
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-subtle text-base font-bold text-primary">
+    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-subtle text-base font-bold text-primary-di-subtle">
       {i}
     </span>
   );

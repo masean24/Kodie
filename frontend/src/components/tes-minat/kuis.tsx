@@ -204,7 +204,7 @@ function KuisInti({
                 key={o.kode}
                 className={cx(
                   "flex min-h-[60px] cursor-pointer items-center gap-4 rounded-card-sm border-[1.5px] bg-surface px-5 py-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
-                  aktif ? "border-primary bg-primary-subtle font-bold text-primary" : "border-transparent hover:border-border-strong",
+                  aktif ? "border-primary bg-primary-subtle font-bold text-primary-di-subtle" : "border-transparent hover:border-border-strong",
                 )}
               >
                 <input

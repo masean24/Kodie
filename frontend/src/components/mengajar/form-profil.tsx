@@ -210,7 +210,7 @@ export function FormProfilPengajar({
             ) : (
               <span
                 aria-hidden
-                className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-subtle font-display text-lg font-semibold text-primary"
+                className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-subtle font-display text-lg font-semibold text-primary-di-subtle"
               >
                 {inisialNama(pengguna.nama)}
               </span>

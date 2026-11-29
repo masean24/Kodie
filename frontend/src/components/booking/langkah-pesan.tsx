@@ -24,7 +24,7 @@ export function LangkahPesan({ ke, trial = false }: { ke: 1 | 2 | 3; trial?: boo
               className={cx(
                 "flex min-h-9 items-center gap-1.5 rounded-md px-2",
                 selesai && "bg-accent-subtle",
-                aktif && "bg-primary-subtle font-bold text-primary ring-[1.5px] ring-primary",
+                aktif && "bg-primary-subtle font-bold text-primary-di-subtle ring-[1.5px] ring-primary",
                 !selesai && !aktif && "bg-neutral-subtle text-text-muted",
               )}
             >

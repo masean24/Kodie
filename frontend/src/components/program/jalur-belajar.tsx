@@ -69,7 +69,7 @@ export function JalurBelajar({ slugTersedia }: { slugTersedia: string[] }) {
           <p className="rounded-card-sm bg-info-subtle p-5 text-sm leading-6">
             <span className="font-bold text-info">SD kelas 2–4: </span>
             {CATATAN_JEDA}{" "}
-            <Link href="/lab" className="font-bold text-primary underline-offset-4 hover:underline">
+            <Link href="/lab" className="font-bold text-primary-di-subtle underline-offset-4 hover:underline">
               Buka Kodie Lab
             </Link>
           </p>
