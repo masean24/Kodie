@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Lexend } from "next/font/google";
 import { PenyediaPwa } from "@/components/pwa/penyedia-pwa";
+import { GulirJangkar } from "@/components/situs/gulir-jangkar";
 import "./globals.css";
 
 const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"], display: "swap" });
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Lewati ke konten utama
         </a>
+        <GulirJangkar />
         <PenyediaPwa>{children}</PenyediaPwa>
       </body>
     </html>
