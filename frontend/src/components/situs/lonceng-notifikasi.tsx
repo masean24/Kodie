@@ -311,7 +311,7 @@ export function LoncengNotifikasi({
       {/* Satu-satunya region live notifikasi: hanya instans `pantau` (satu per halaman) yang merendernya.
           Toast di dalamnya tanpa role="status" agar tidak menjadi region live bersarang (diumumkan dua kali). */}
       {pantau ? (
-        <div aria-live="polite" className="tanpa-cetak pointer-events-none fixed inset-x-4 bottom-20 z-50 flex justify-end lg:bottom-auto lg:top-20">
+        <div aria-live="polite" className="tanpa-cetak pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex justify-end lg:bottom-auto lg:top-20">
           {toast ? (
             <div
               className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card-sm border border-border bg-surface-raised p-4 shadow-mengambang"

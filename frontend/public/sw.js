@@ -1,4 +1,14 @@
-const CACHE_STATIS = "kodie-pwa-v1";
+const CACHE_STATIS = "kodie-pwa-v2";
+// Batas entri cache: chunk hash Next.js berganti tiap deploy, jadi entri lama dibuang (FIFO) agar cache tidak tumbuh terus.
+const MAKS_ENTRI = 160;
+// Salinan /offline disegarkan sekali per siklus hidup worker setelah navigasi berhasil, agar ikut versi deploy terbaru.
+let offlineSudahSegar = false;
+
+async function rapikanCache(cache) {
+  // Entri pra-cache (ikon, manifest, /offline) tidak pernah dibuang; sisanya dibuang dari yang paling lama.
+  const kunci = (await cache.keys()).filter((r) => !PRECACHE_URLS.includes(new URL(r.url).pathname));
+  for (let i = 0; i < kunci.length - MAKS_ENTRI; i++) await cache.delete(kunci[i]);
+}
 const PRECACHE_URLS = [
   "/offline",
   "/site.webmanifest",
@@ -76,12 +86,23 @@ self.addEventListener("fetch", (event) => {
   // Navigasi halaman: selalu ambil terbaru dari jaringan agar sesi & data realtime aman.
   // Hanya jika perangkat offline (fetch gagal), sajikan halaman /offline resmi Kodie.
   if (request.mode === "navigate") {
+    if (!offlineSudahSegar) {
+      offlineSudahSegar = true;
+      event.waitUntil(
+        caches
+          .open(CACHE_STATIS)
+          .then((cache) => cache.add("/offline"))
+          .catch(() => {
+            offlineSudahSegar = false;
+          }),
+      );
+    }
     event.respondWith(
       fetch(request).catch(async () => {
         const cadangan = await caches.match("/offline", { ignoreSearch: true });
         return (
           cadangan ||
-          new Response("Kamu sedang offline. Periksa koneksi internet Anda lalu muat ulang halaman.", {
+          new Response("Kamu sedang offline. Periksa koneksi internet, lalu muat ulang halaman.", {
             status: 503,
             headers: { "Content-Type": "text/plain; charset=utf-8" },
           })
@@ -100,6 +121,7 @@ self.addEventListener("fetch", (event) => {
         if (respon && respon.ok && respon.type === "basic") {
           const cache = await caches.open(CACHE_STATIS);
           await cache.put(request, respon.clone());
+          event.waitUntil(rapikanCache(cache));
         }
         return respon;
       }),

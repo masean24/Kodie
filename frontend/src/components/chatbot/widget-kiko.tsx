@@ -908,7 +908,9 @@ export function WidgetKiko({
       ref={akarWidget}
       className={cx(
         "tanpa-cetak fixed z-40 flex flex-col items-end gap-2",
-        diDashboard ? "right-4 bottom-20 md:right-6 lg:bottom-6" : "right-3 bottom-4 sm:right-5 sm:bottom-5",
+        diDashboard
+          ? "right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:right-6 lg:bottom-6"
+          : "right-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:right-5 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]",
       )}
     >
       {/* Panel Chat Kiko di atas maskot */}

@@ -114,7 +114,7 @@ export function KerangkaSitus({ children, ruangBawah }: { children: ReactNode; r
       <Suspense fallback={null}>
         <PantauAktivitas />
       </Suspense>
-      {ruangBawah ? <div aria-hidden className="tanpa-cetak h-16 lg:hidden" /> : null}
+      {ruangBawah ? <div aria-hidden className="tanpa-cetak h-[calc(4rem+env(safe-area-inset-bottom))] lg:hidden" /> : null}
     </>
   );
 }

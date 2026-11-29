@@ -878,7 +878,7 @@ function IsiKodieLab() {
         )}
       </div>
       {panelMentorBuka && !desktop ? (
-        <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-h-[60svh] max-w-[420px] flex-col">
+        <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[60svh] max-w-[420px] flex-col">
           {panelBitCat("lembar")}
         </div>
       ) : null}

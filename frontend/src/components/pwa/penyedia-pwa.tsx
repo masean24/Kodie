@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -66,6 +67,7 @@ export function PenyediaPwa({ children }: { children: ReactNode }) {
   const modeAplikasi = useSyncExternalStore(langgananModeAplikasi, bacaModeAplikasi, () => false);
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [bukaPanduan, setBukaPanduan] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -96,11 +98,17 @@ export function PenyediaPwa({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!bukaPanduan) return;
+    // Fokus pindah ke dialog saat dibuka dan kembali ke tombol pemicu saat ditutup (pengguna keyboard & pembaca layar).
+    const pemicu = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.focus();
     const saatEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") setBukaPanduan(false);
     };
     window.addEventListener("keydown", saatEscape);
-    return () => window.removeEventListener("keydown", saatEscape);
+    return () => {
+      window.removeEventListener("keydown", saatEscape);
+      pemicu?.focus();
+    };
   }, [bukaPanduan]);
 
   const butuhPanduanIos =
@@ -141,11 +149,13 @@ export function PenyediaPwa({ children }: { children: ReactNode }) {
           onClick={() => setBukaPanduan(false)}
         >
           <div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="judul-panduan-pwa"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-card border border-border bg-surface-raised p-6 shadow-mengambang"
+            className="w-full max-w-md focus:outline-none rounded-card border border-border bg-surface-raised p-6 shadow-mengambang"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">

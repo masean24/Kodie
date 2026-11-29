@@ -24,7 +24,7 @@ export function BarAksiBeranda({ trial }: { trial: boolean }) {
   return (
     <>
       {/* Ruang di akhir halaman agar footer tidak tertutup bar. */}
-      <div aria-hidden className="h-20 md:hidden" />
+      <div aria-hidden className="h-[calc(5rem+env(safe-area-inset-bottom))] md:hidden" />
       <div
         className={cx(
           "tanpa-cetak fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur-md transition-transform duration-300 motion-reduce:transition-none md:hidden",
