@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../supabase/types/database.ts';
 
@@ -5,11 +6,12 @@ import type { Database } from '../supabase/types/database.ts';
  * Data demo: Nadia Kusuma Putri (pengajar1@seventx.id) sudah selesai mengajar Sesi 1 untuk 9 siswa.
  *
  * 1. (service role) Kelas Reguler Teknologi Level 1 milik Nadia, kapasitas 15, Sesi 1 kemarin 19.00 WIB.
- * 2. (service role) 9 profil siswa SMP/SMA di bawah ortu1, masing-masing booking `paket` terkonfirmasi Rp350.000
+ * 2. (service role) 5 akun orang tua latar belakang (1–2 anak per keluarga, bukan ortu1/ortu2 agar akun
+ *    demo orang tua tetap realistis) + 9 profil siswa SMP/SMA dengan booking `paket` terkonfirmasi Rp350.000
  *    + pembayaran disetujui.
  * 3. (service role) Laporan Sesi 1 (9 hadir), sesi ditandai selesai, dan honor dihitung dengan rumus yang sama
  *    dengan RPC `kirim_laporan` (migrasi 14): Σ(total booking paket × 30%, atau 40% bila kode referral pengajar
- *    kelas) ÷ jumlah sesi program. Tidak login memakai password akun demo.
+ *    kelas) ÷ jumlah sesi program.
  *
  * Honor yang diharapkan: 9 × Rp350.000 × 30% ÷ 4 sesi = Rp236.250 untuk Sesi 1
  * (total satu kelas setelah 4 sesi: Rp945.000).
@@ -36,19 +38,26 @@ const admin = createClient<Database>(SUPABASE_URL, SERVICE, { auth: { autoRefres
 
 const PROGRAM_KELAS_REGULER = '11111111-1111-4111-8111-000000000002';
 const KELAS_ID = '22222222-2222-4222-8222-000000000009';
-const ANAK_BIMA = '33333333-3333-4333-8333-000000000001'; // dipakai untuk menemukan ortu1
 const HARGA = 350_000;
 
-const SISWA: Array<{ nama: string; jenjang: 'SMP' | 'SMA'; kelas: number; lahir: string }> = [
-  { nama: 'Aditya Nugraha', jenjang: 'SMP', kelas: 7, lahir: '2013-02-14' },
-  { nama: 'Bunga Lestari', jenjang: 'SMP', kelas: 7, lahir: '2013-06-21' },
-  { nama: 'Cahya Ramadhan', jenjang: 'SMP', kelas: 8, lahir: '2012-04-03' },
-  { nama: 'Dewi Anggraini', jenjang: 'SMP', kelas: 8, lahir: '2012-09-17' },
-  { nama: 'Eko Saputra', jenjang: 'SMP', kelas: 9, lahir: '2011-01-29' },
-  { nama: 'Farah Azzahra', jenjang: 'SMA', kelas: 10, lahir: '2010-03-08' },
-  { nama: 'Gilang Permana', jenjang: 'SMA', kelas: 10, lahir: '2010-11-12' },
-  { nama: 'Hana Puspita', jenjang: 'SMA', kelas: 11, lahir: '2009-05-25' },
-  { nama: 'Irfan Maulana', jenjang: 'SMA', kelas: 11, lahir: '2009-08-30' },
+const ORANG_TUA_KELAS: Array<{ email: string; nama: string; no_wa: string }> = [
+  { email: 'ortu.kelas1@seventx.id', nama: 'Gunawan Nugraha', no_wa: '081355550101' },
+  { email: 'ortu.kelas2@seventx.id', nama: 'Siti Aminah', no_wa: '081355550102' },
+  { email: 'ortu.kelas3@seventx.id', nama: 'Rahmat Hidayat', no_wa: '081355550103' },
+  { email: 'ortu.kelas4@seventx.id', nama: 'Dewi Kusumawati', no_wa: '081355550104' },
+  { email: 'ortu.kelas5@seventx.id', nama: 'Agus Santoso', no_wa: '081355550105' },
+];
+
+const SISWA: Array<{ nama: string; jenjang: 'SMP' | 'SMA'; kelas: number; lahir: string; ortuIdx: number }> = [
+  { nama: 'Aditya Nugraha', jenjang: 'SMP', kelas: 7, lahir: '2013-02-14', ortuIdx: 0 },
+  { nama: 'Bunga Lestari', jenjang: 'SMP', kelas: 7, lahir: '2013-06-21', ortuIdx: 1 },
+  { nama: 'Cahya Ramadhan', jenjang: 'SMP', kelas: 8, lahir: '2012-04-03', ortuIdx: 2 },
+  { nama: 'Dewi Anggraini', jenjang: 'SMP', kelas: 8, lahir: '2012-09-17', ortuIdx: 0 },
+  { nama: 'Eko Saputra', jenjang: 'SMP', kelas: 9, lahir: '2011-01-29', ortuIdx: 1 },
+  { nama: 'Farah Azzahra', jenjang: 'SMA', kelas: 10, lahir: '2010-03-08', ortuIdx: 3 },
+  { nama: 'Gilang Permana', jenjang: 'SMA', kelas: 10, lahir: '2010-11-12', ortuIdx: 3 },
+  { nama: 'Hana Puspita', jenjang: 'SMA', kelas: 11, lahir: '2009-05-25', ortuIdx: 2 },
+  { nama: 'Irfan Maulana', jenjang: 'SMA', kelas: 11, lahir: '2009-08-30', ortuIdx: 4 },
 ];
 
 const idSiswa = (i: number) => `33333333-3333-4333-8333-0000000009${String(i + 1).padStart(2, '0')}`;
@@ -66,6 +75,44 @@ function cek(error: { message: string } | null, langkah: string) {
   if (error) throw new Error(`${langkah}: ${error.message}`);
 }
 
+async function ensureParentUsers(): Promise<string[]> {
+  const { data: listData, error: listErr } = await admin.auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
+  cek(listErr, 'daftar auth users');
+
+  const byEmail = new Map(
+    listData.users
+      .filter((u) => typeof u.email === 'string')
+      .map((u) => [u.email!.toLowerCase(), u.id]),
+  );
+
+  const ids: string[] = [];
+  for (const ot of ORANG_TUA_KELAS) {
+    const existingId = byEmail.get(ot.email.toLowerCase());
+    if (existingId) {
+      ids.push(existingId);
+      continue;
+    }
+
+    const { data, error } = await admin.auth.admin.createUser({
+      email: ot.email,
+      password: `${randomUUID()}Aa1!`,
+      email_confirm: true,
+      user_metadata: {
+        peran: 'orang_tua',
+        nama: ot.nama,
+        no_wa: ot.no_wa,
+        privasi_disetujui: true,
+      },
+    });
+    cek(error, `buat orang tua ${ot.email}`);
+    ids.push(data.user!.id);
+  }
+  return ids;
+}
+
 async function main() {
   const { data: nadia, error: eNadia } = await admin
     .from('profil_pengajar')
@@ -75,10 +122,7 @@ async function main() {
   cek(eNadia, 'cari Nadia');
   const nadiaId = nadia!.pengguna_id;
 
-  const { data: bima, error: eBima } = await admin.from('siswa').select('orang_tua_id').eq('id', ANAK_BIMA).single();
-  cek(eBima, 'cari ortu1');
-  const ortuId = bima!.orang_tua_id;
-  if (!ortuId) throw new Error('ortu1 tidak ditemukan; jalankan npm run seed:akun dulu');
+  const ortuIds = await ensureParentUsers();
 
   console.log('1. Kelas Reguler Teknologi milik Nadia, Sesi 1 kemarin 19.00 WIB...');
   cek(
@@ -120,7 +164,7 @@ async function main() {
     sesiIds.push(data!.id);
   }
 
-  console.log('2. 9 siswa + booking terkonfirmasi Rp350.000...');
+  console.log('2. 9 siswa (5 keluarga terpisah) + booking terkonfirmasi Rp350.000...');
   cek(
     (
       await admin.from('siswa').upsert(
@@ -131,7 +175,7 @@ async function main() {
           jenjang: s.jenjang,
           kelas: s.kelas,
           sekolah: null,
-          orang_tua_id: ortuId,
+          orang_tua_id: ortuIds[s.ortuIdx]!,
         })),
         { onConflict: 'id' },
       )
@@ -141,12 +185,12 @@ async function main() {
   cek(
     (
       await admin.from('booking').upsert(
-        SISWA.map((_, i) => ({
+        SISWA.map((s, i) => ({
           id: idBooking(i),
           kode: `BK-NADIA-S1-${String(i + 1).padStart(2, '0')}`,
           kelas_id: KELAS_ID,
           siswa_id: idSiswa(i),
-          dibuat_oleh: ortuId,
+          dibuat_oleh: ortuIds[s.ortuIdx]!,
           status: 'terkonfirmasi' as const,
           jenis: 'paket' as const,
           total: HARGA,
