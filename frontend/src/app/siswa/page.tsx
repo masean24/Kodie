@@ -8,6 +8,7 @@ import { Catatan } from "@/components/ui/dasar";
 import { HasilTesTerakhir, LaporanTerbaru, RaporJurusan, SesiTerdekat } from "@/components/area/kartu-dashboard";
 import { PanelLink } from "@/components/persetujuan/panel-link";
 import { SambilMenunggu } from "@/components/persetujuan/sambil-menunggu";
+import { BannerPasangAplikasi } from "@/components/pwa/banner-pasang-aplikasi";
 
 export const metadata: Metadata = { title: "Dashboard siswa" };
 
@@ -31,6 +32,7 @@ export default async function DashboardSiswa() {
         </p>
       </div>
 
+      <BannerPasangAplikasi peranLabel="Siswa" />
       {aktif ? <KartuPerluBayar daftar={booking} basePath="/siswa/booking" /> : null}
       {aktif ? (
         <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">

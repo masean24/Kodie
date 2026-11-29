@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import { ChevronDown, Download, LayoutDashboard, LogOut } from "lucide-react";
 import { aksiKeluar } from "@/app/(auth)/aksi";
+import { usePwa } from "@/components/pwa/penyedia-pwa";
 import { cx } from "@/lib/cx";
+import { bersihkanLencanaAplikasi } from "@/lib/pwa";
 
 type Props = { nama: string; peranLabel: string; dashboard: string };
 
@@ -26,6 +28,7 @@ function TombolKeluar({ penuh }: { penuh?: boolean }) {
     <form action={aksiKeluar}>
       <button
         type="submit"
+        onClick={() => bersihkanLencanaAplikasi()}
         className={cx(
           "flex min-h-touch w-full items-center gap-3 rounded-md px-3 text-left font-display font-semibold text-danger hover:bg-danger-subtle",
           penuh && "justify-center border-[1.5px] border-border-strong rounded-full",
@@ -41,6 +44,7 @@ function TombolKeluar({ penuh }: { penuh?: boolean }) {
 export function MenuAkun({ nama, peranLabel, dashboard }: Props) {
   const [buka, setBuka] = useState(false);
   const akar = useRef<HTMLDivElement>(null);
+  const { siap, modeAplikasi, siapInstallNative, pasangAplikasi } = usePwa();
 
   useEffect(() => {
     if (!buka) return;
@@ -83,6 +87,19 @@ export function MenuAkun({ nama, peranLabel, dashboard }: Props) {
         >
           <LayoutDashboard aria-hidden className="size-5" /> Dashboard
         </Link>
+        {siap && !modeAplikasi ? (
+          <button
+            type="button"
+            onClick={() => {
+              setBuka(false);
+              void pasangAplikasi();
+            }}
+            className="flex min-h-touch w-full items-center gap-3 rounded-md px-3 text-left font-display font-semibold text-text hover:bg-surface-sunken"
+          >
+            <Download aria-hidden className="size-5" />
+            {siapInstallNative ? "Pasang aplikasi" : "Pasang ke layar utama"}
+          </button>
+        ) : null}
         <TombolKeluar />
       </div>
     </div>
@@ -91,6 +108,7 @@ export function MenuAkun({ nama, peranLabel, dashboard }: Props) {
 
 /** Versi menu akun di panel menu ponsel. */
 export function MenuAkunPonsel({ nama, peranLabel, dashboard }: Props) {
+  const { siap, modeAplikasi, siapInstallNative, pasangAplikasi } = usePwa();
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-4">
       <div className="flex items-center gap-3">
@@ -109,6 +127,16 @@ export function MenuAkunPonsel({ nama, peranLabel, dashboard }: Props) {
         </Link>
         <TombolKeluar penuh />
       </div>
+      {siap && !modeAplikasi ? (
+        <button
+          type="button"
+          onClick={() => void pasangAplikasi()}
+          className="flex min-h-touch w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-border-strong bg-surface px-5 font-display font-semibold text-text hover:bg-surface-sunken"
+        >
+          <Download aria-hidden className="size-5" />
+          {siapInstallNative ? "Pasang aplikasi" : "Pasang ke layar utama"}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { pakaiMock } from "@/lib/api/sumber";
 import { cx } from "@/lib/cx";
 import { KURVA, kurangiGerak } from "@/lib/gerak";
 import { formatTanggalJam } from "@/lib/format";
+import { sinkronkanLencanaAplikasi } from "@/lib/pwa";
 import { jumlahBelumDibaca } from "@/lib/sesi";
 
 const EVENT_NOTIF = "kodie:notifikasi-sinkron";
@@ -184,6 +185,10 @@ export function LoncengNotifikasi({
   }, [buka]);
 
   const belumDibaca = jumlahBelumDibaca(daftar);
+
+  useEffect(() => {
+    if (pantau) sinkronkanLencanaAplikasi(belumDibaca);
+  }, [pantau, belumDibaca]);
 
   const bacaSatu = (n: Notifikasi) => {
     setBuka(false);

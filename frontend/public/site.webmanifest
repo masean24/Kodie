@@ -1,12 +1,43 @@
 {
-  "name": "Kodie",
+  "id": "/",
+  "name": "Kodie · Bimbel Coding & Teknologi",
   "short_name": "Kodie",
+  "description": "Aplikasi belajar coding daring TK–SMA, Simulasi Jurusan IT, dashboard orang tua, pengajar, dan admin Kodie.",
+  "start_url": "/mulai?sumber=pwa",
+  "scope": "/",
+  "lang": "id",
+  "dir": "ltr",
+  "orientation": "any",
+  "display": "standalone",
   "theme_color": "#1D4ED8",
   "background_color": "#F4F7FC",
-  "display": "standalone",
+  "categories": ["education"],
   "icons": [
-    {"src": "/favicon_192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "/favicon_512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "/maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    { "src": "/favicon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard Saya",
+      "short_name": "Dashboard",
+      "description": "Buka ringkasan jadwal, booking, atau kelas sesuai peran Anda.",
+      "url": "/mulai?sumber=shortcut",
+      "icons": [{ "src": "/favicon_192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Katalog Kelas",
+      "short_name": "Kelas",
+      "description": "Lihat jadwal kelas coding dan program Kodie.",
+      "url": "/kelas",
+      "icons": [{ "src": "/favicon_192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Kodie Lab",
+      "short_name": "Lab",
+      "description": "Latihan coding langsung di browser tanpa login.",
+      "url": "/lab",
+      "icons": [{ "src": "/favicon_192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

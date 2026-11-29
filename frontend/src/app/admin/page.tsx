@@ -22,6 +22,7 @@ import {
 import { ambilRingkasanAdmin, ambilStatistikAdmin } from "@/lib/api/admin";
 import { persenKonversiTrial } from "@/lib/admin";
 import { sapaan } from "@/components/area/kartu-dashboard";
+import { BannerPasangAplikasi } from "@/components/pwa/banner-pasang-aplikasi";
 import { TagProgram } from "@/components/kategori";
 import { Lencana } from "@/components/ui/dasar";
 import { TombolTautan } from "@/components/ui/tombol";
@@ -147,6 +148,8 @@ export default async function DashboardAdmin() {
           Ringkasan operasional Kodie: verifikasi pembayaran, seleksi pengajar, laporan masalah, dan honor.
         </p>
       </div>
+
+      <BannerPasangAplikasi peranLabel="Admin" />
 
       {adaSesiTanpaMeet || adaHonorBelumDibayar ? (
         <div className="grid gap-3 xl:grid-cols-2">

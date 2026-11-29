@@ -9,6 +9,7 @@ import { TagProgram } from "@/components/kategori";
 import { TombolMasukKelas } from "@/components/mengajar/tombol-sesi";
 import { Catatan, Lencana, StateKosong } from "@/components/ui/dasar";
 import { kelasTombol, TombolTautan } from "@/components/ui/tombol";
+import { BannerPasangAplikasi } from "@/components/pwa/banner-pasang-aplikasi";
 
 export const metadata: Metadata = { title: "Dashboard pengajar" };
 
@@ -34,6 +35,8 @@ export default async function DashboardPengajar() {
           </TombolTautan>
         ) : null}
       </div>
+
+      <BannerPasangAplikasi peranLabel="Pengajar" />
 
       {p.status === "menunggu_verifikasi" ? (
         <Catatan nada="peringatan" judul="Akun Anda sedang diverifikasi admin">

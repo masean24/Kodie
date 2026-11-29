@@ -12,6 +12,7 @@ import { inisialNama } from "@/lib/nama";
 import { KartuBagian, LaporanTerbaru, RaporJurusan, SesiTerdekat, sapaan } from "@/components/area/kartu-dashboard";
 import { labelKelas } from "@/lib/format";
 import { KartuLangkahBerikutnya, hitungSaranLanjutan } from "@/components/area/langkah-berikutnya";
+import { BannerPasangAplikasi } from "@/components/pwa/banner-pasang-aplikasi";
 import type { Bidang } from "@/types/database";
 
 export const metadata: Metadata = { title: "Dashboard orang tua" };
@@ -36,6 +37,7 @@ export default async function DashboardOrangTua() {
         </h1>
         <p className="mt-2 text-text-muted">Ini ringkasan kelas anak-anak Anda.</p>
       </div>
+      <BannerPasangAplikasi peranLabel="Orang tua" />
       <KartuPerluBayar daftar={booking} basePath="/orang-tua/booking" />
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">

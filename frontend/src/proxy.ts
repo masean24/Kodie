@@ -64,6 +64,11 @@ export async function proxy(request: NextRequest) {
     return r;
   };
 
+  if (path === "/mulai") {
+    if (peran) return alihkan(new URL(DASHBOARD[peran], request.url));
+    if (peran === null) return alihkan(new URL("/masuk", request.url));
+    return response;
+  }
   if (peran === null && peranArea(path)) {
     const url = new URL("/masuk", request.url);
     url.searchParams.set("lanjut", path + request.nextUrl.search);
@@ -86,5 +91,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/sehat|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/sehat|sw\\.js|site\\.webmanifest|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Lexend } from "next/font/google";
+import { PenyediaPwa } from "@/components/pwa/penyedia-pwa";
 import "./globals.css";
 
 const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"], display: "swap" });
@@ -24,6 +25,11 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon_180.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/site.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Kodie",
+    statusBarStyle: "default",
+  },
   openGraph: {
     title: "Kodie · Bimbel coding dan teknologi TK sampai SMA",
     description:
@@ -36,6 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#111c33" },
@@ -64,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Lewati ke konten utama
         </a>
-        {children}
+        <PenyediaPwa>{children}</PenyediaPwa>
       </body>
     </html>
   );
