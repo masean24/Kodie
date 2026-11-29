@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Bell, CheckCheck, Info, X } from "lucide-react";
 import type { Notifikasi } from "@/types/database";
 import { aksiAmbilNotifikasi, aksiBacaNotifikasi, aksiBacaSemuaNotifikasi } from "@/lib/aksi/sesi";
+import { langgananNotifikasi } from "@/lib/api/peramban";
 import { pakaiMock } from "@/lib/api/sumber";
 import { cx } from "@/lib/cx";
 import { KURVA, kurangiGerak } from "@/lib/gerak";
@@ -103,42 +104,20 @@ export function LoncengNotifikasi({
       return () => clearInterval(timer);
     }
 
-    // Client Supabase (±260 KB) diimpor malas. Komponen ini diimpor layout situs, jadi impor statis membuat
-    // client Supabase ikut dimuat di semua halaman, termasuk untuk tamu yang tidak pernah melihat lonceng.
-    let batal = false;
-    let lepas: (() => void) | null = null;
-    void import("@/lib/supabase/browser").then(({ buatClientBrowser }) => {
-      if (batal) return;
-      const supabase = buatClientBrowser();
-      // Nama kanal unik per pemasangan: supabase.channel() mengembalikan kanal lama bila namanya sama, dan kanal itu
-      // sudah subscribe (Strict Mode memasang efek dua kali, removeChannel berjalan asinkron), sehingga .on() gagal.
-      const channel = supabase
-      .channel(`notifikasi-${penggunaId}-${crypto.randomUUID()}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifikasi",
-          filter: `pengguna_id=eq.${penggunaId}`,
-        },
-        (payload) => {
-          const baru = payload.new as Notifikasi;
-          if (!baru?.id) return;
-          diketahui.current.add(baru.id);
-          setDaftar((prev) => {
-            const hasil = prev.some((x) => x.id === baru.id) ? prev : [baru, ...prev].slice(0, 20);
-            siarkan(hasil);
-            return hasil;
-          });
-          setToast(baru);
-          router.refresh();
-        },
-      )
-      .subscribe((status) => {
-        realtimeTerhubung.current = status === "SUBSCRIBED";
-      });
-      lepas = () => void supabase.removeChannel(channel);
+    const lepas = langgananNotifikasi(penggunaId, {
+      baru: (baru) => {
+        diketahui.current.add(baru.id);
+        setDaftar((prev) => {
+          const hasil = prev.some((x) => x.id === baru.id) ? prev : [baru, ...prev].slice(0, 20);
+          siarkan(hasil);
+          return hasil;
+        });
+        setToast(baru);
+        router.refresh();
+      },
+      terhubung: (terhubung) => {
+        realtimeTerhubung.current = terhubung;
+      },
     });
 
     const fallback = setInterval(() => {
@@ -148,9 +127,8 @@ export function LoncengNotifikasi({
     }, 30_000);
 
     return () => {
-      batal = true;
       clearInterval(fallback);
-      lepas?.();
+      lepas();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pantau hanya bergantung pada penggunaId & router
   }, [pantau, penggunaId, router]);

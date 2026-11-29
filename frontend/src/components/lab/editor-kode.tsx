@@ -229,8 +229,7 @@ export function EditorKode({
       klikPenandaPeta.delete(view);
       view.destroy();
     };
-    // Editor dibuat sekali per mount; dokumen lain dimuat dengan mengganti `key`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- editor dibuat sekali per mount; dokumen lain dimuat dengan mengganti `key`
   }, []);
 
   useEffect(() => {

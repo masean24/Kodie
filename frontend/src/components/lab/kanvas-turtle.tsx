@@ -80,8 +80,7 @@ export function KanvasTurtle({ adegan, putaran }: { adegan: Adegan | null; putar
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-    // `grid` sengaja hanya dibaca lewat ref di efek terpisah agar mengganti grid tidak mengulang animasi.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `grid` dibaca lewat ref di efek terpisah agar mengganti grid tidak mengulang animasi
   }, [adegan, putaran, ulang]);
 
   // Ganti grid: gambar ulang tanpa mengulang animasi.

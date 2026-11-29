@@ -27,7 +27,9 @@ import {
   aksiMuatPercakapanChat,
   aksiSelesaikanAtauKembaliKeKiko,
 } from "@/lib/aksi/chatbot";
+import { bukaAliranChatKiko, langgananPercakapanKiko, pramuatKlienBrowser } from "@/lib/api/peramban";
 import { pakaiMock } from "@/lib/api/sumber";
+import { denganBatas } from "@/lib/batas-waktu";
 import {
   buatUrlWhatsApp,
   parseSitasi,
@@ -39,8 +41,6 @@ import {
   type StatusPercakapanChat,
 } from "@/lib/chatbot";
 import { cx } from "@/lib/cx";
-/** Client Supabase (±260 KB) dimuat malas: baru saat panel dibuka, pesan dikirim, atau live chat aktif. */
-const muatSupabase = () => import("@/lib/supabase/browser");
 import { buatUuid } from "@/lib/uuid";
 import { jawabanCadanganKiko } from "@/lib/chatbot-cadangan";
 import { AvatarKiko } from "./avatar-kiko";
@@ -73,23 +73,6 @@ const BATAS_JEDA_MS = 7_000;
 const JEDA_BALON_MS = 8_000;
 /** `getSession` Supabase bisa menggantung (kunci auth antar-tab); jangan biarkan ia menahan pesan. */
 const BATAS_SESI_MS = 2_000;
-
-/** Selesaikan `janji` atau tolak setelah `ms` milidetik. */
-function denganBatas<T>(janji: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((selesai, gagal) => {
-    const t = setTimeout(() => gagal(new Error("BATAS_WAKTU")), ms);
-    janji.then(
-      (v) => {
-        clearTimeout(t);
-        selesai(v);
-      },
-      (e: unknown) => {
-        clearTimeout(t);
-        gagal(e);
-      },
-    );
-  });
-}
 
 function ekstrakKonteksHalaman(pathname: string) {
   if (typeof window === "undefined") {
@@ -214,7 +197,7 @@ export function WidgetKiko({
 
   const bukaPanel = useCallback(() => {
     // Mulai memuat client Supabase saat panel dibuka, supaya siap ketika pesan pertama dikirim.
-    void muatSupabase();
+    pramuatKlienBrowser();
     if (tutupTimerRef.current) clearTimeout(tutupTimerRef.current);
     setMenutup(false);
     setTerbuka(true);
@@ -369,64 +352,27 @@ export function WidgetKiko({
       return () => clearInterval(timer);
     }
 
-    // Client Supabase (±260 KB) dimuat saat benar-benar dibutuhkan, bukan saat halaman dibuka.
-    let batal = false;
-    let lepas: (() => void) | null = null;
-    void muatSupabase().then(({ buatClientBrowser }) => {
-      if (batal) return;
-      const supabase = buatClientBrowser();
-      const channel = supabase
-      .channel(`widget-chat-${percakapanId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "percakapan_chat",
-          filter: `id=eq.${percakapanId}`,
-        },
-        (payload) => {
-          const baru = payload.new as { status?: StatusPercakapanChat };
-          if (baru?.status) setStatusPercakapan(baru.status);
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "pesan_chat",
-          filter: `percakapan_id=eq.${percakapanId}`,
-        },
-        (payload) => {
-          const m = payload.new as {
-            id?: string;
-            pengirim_peran?: PengirimPesanChat;
-            isi?: string;
-            sitasi?: unknown;
-            dibuat_pada?: string;
-          };
-          if (!m?.id || typeof m.isi !== "string") return;
-          const item: ItemPesanUI = {
-            id: m.id,
-            peran: m.pengirim_peran ?? "sistem",
-            isi: m.isi,
-            sitasi: parseSitasi(m.sitasi),
-            dibuatPada: m.dibuat_pada ?? new Date().toISOString(),
-          };
-          setPesanList((prev) => {
-            if (prev.some((x) => x.id === item.id)) return prev;
-            return [...prev, item];
-          });
-          if (m.pengirim_peran === "admin") {
-            picuBicaraSenang(true);
-          }
-        },
-      )
-      .subscribe((st) => {
-        realtimeOkRef.current = st === "SUBSCRIBED";
-      });
-      lepas = () => void supabase.removeChannel(channel);
+    const lepas = langgananPercakapanKiko(percakapanId, {
+      status: setStatusPercakapan,
+      pesan: (m) => {
+        const item: ItemPesanUI = {
+          id: m.id,
+          peran: m.pengirim_peran,
+          isi: m.isi,
+          sitasi: m.sitasi,
+          dibuatPada: m.dibuat_pada,
+        };
+        setPesanList((prev) => {
+          if (prev.some((x) => x.id === item.id)) return prev;
+          return [...prev, item];
+        });
+        if (m.pengirim_peran === "admin") {
+          picuBicaraSenang(true);
+        }
+      },
+      terhubung: (terhubung) => {
+        realtimeOkRef.current = terhubung;
+      },
     });
 
     const fallback = setInterval(() => {
@@ -434,9 +380,8 @@ export function WidgetKiko({
     }, 8_000);
 
     return () => {
-      batal = true;
       clearInterval(fallback);
-      lepas?.();
+      lepas();
     };
   }, [percakapanId, pengguna, dalamModeAdmin, segarkanPercakapan, picuBicaraSenang]);
 
@@ -629,31 +574,16 @@ export function WidgetKiko({
     aturBatas(BATAS_TOKEN_PERTAMA_MS);
 
     try {
-      // Modul Supabase dimuat malas (lihat `muatSupabase`); waktu muatnya ikut dibatasi BATAS_SESI_MS.
-      const sesi = await denganBatas(
-        muatSupabase().then(({ buatClientBrowser }) => buatClientBrowser().auth.getSession()),
-        BATAS_SESI_MS,
-      ).catch(() => null);
-      if (habisWaktu) return;
-      const session = sesi?.data.session ?? null;
-
-      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-      const resp = await fetch(`${supabaseUrl}/functions/v1/chat`, {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          apikey: anonKey,
-          Authorization: `Bearer ${session?.access_token ?? anonKey}`,
-        },
-        body: JSON.stringify({
+      // Pencarian sesi dibatasi BATAS_SESI_MS; bila batas jawaban habis, `controller` sudah dibatalkan dan fetch langsung gagal.
+      const resp = await bukaAliranChatKiko(
+        {
           message: teks,
           percakapan_id: percakapanId ?? undefined,
           history: historyPayload,
           activePageContext: ekstrakKonteksHalaman(pathname),
-        }),
-      });
+        },
+        { signal: controller.signal, batasSesiMs: BATAS_SESI_MS },
+      );
 
       if (habisWaktu) return;
       if (!resp.ok || !resp.body) {

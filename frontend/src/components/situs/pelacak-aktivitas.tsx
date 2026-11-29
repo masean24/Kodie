@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { ringkasPerangkat } from "@/lib/aktivitas-user";
+import { catatAktivitasAktif } from "@/lib/api/peramban";
 import { pakaiMock } from "@/lib/api/sumber";
 
 const JEDA_PING_MS = 45_000;
@@ -26,13 +27,7 @@ export function PelacakAktivitas({ penggunaId }: { penggunaId: string }) {
         if (Number.isFinite(terakhir) && sekarang - terakhir < JEDA_PING_MS) return;
         localStorage.setItem(kunci, String(sekarang));
 
-        const { buatClientBrowser } = await import("@/lib/supabase/browser");
-        const supabase = buatClientBrowser();
-        await supabase.rpc("catat_aktivitas_user", {
-          p_aksi: "aktif",
-          p_perangkat: ringkasPerangkat(navigator.userAgent) ?? undefined,
-          p_sumber: "web",
-        });
+        await catatAktivitasAktif(ringkasPerangkat(navigator.userAgent) ?? undefined);
       } catch {
         // Kegagalan jaringan sesekali pada heartbeat tidak boleh mengganggu pengguna.
       }

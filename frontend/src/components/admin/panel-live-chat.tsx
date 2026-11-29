@@ -11,17 +11,15 @@ import {
   aksiAdminSelesaikanChat,
 } from "@/lib/aksi/chatbot";
 import type { DetailPercakapanAdmin, ItemPercakapanAdmin } from "@/lib/api/chatbot";
+import { langgananLiveChatAdmin } from "@/lib/api/peramban";
 import { pakaiMock } from "@/lib/api/sumber";
 import {
   LABEL_STATUS_CHAT,
-  parseSitasi,
-  type PengirimPesanChat,
   type StatusPercakapanChat,
 } from "@/lib/chatbot";
 import { cx } from "@/lib/cx";
 import { formatTanggalJam } from "@/lib/format";
 import { NAMA_PERAN } from "@/lib/peran";
-import { buatClientBrowser } from "@/lib/supabase/browser";
 import { MarkdownAman } from "@/components/chatbot/markdown-aman";
 import { PesanFormulir } from "@/components/auth/bagian";
 import { Kartu, Lencana, StateKosong } from "@/components/ui/dasar";
@@ -115,57 +113,22 @@ export function PanelLiveChat({
       return () => clearInterval(t);
     }
 
-    const supabase = buatClientBrowser();
-    const channel = supabase
-      .channel(`admin-live-chat-${aktifId ?? "all"}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "percakapan_chat" },
-        () => {
-          void muatUlangSemua();
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "pesan_chat" },
-        (payload) => {
-          const m = payload.new as {
-            id?: string;
-            percakapan_id?: string;
-            pengirim_id?: string | null;
-            pengirim_peran?: PengirimPesanChat;
-            isi?: string;
-            sitasi?: unknown;
-            dibuat_pada?: string;
-          };
-          if (!m?.id || !m.percakapan_id || typeof m.isi !== "string") return;
-          if (aktifId && m.percakapan_id === aktifId) {
-            setDetail((prev) => {
-              if (!prev || prev.percakapan.id !== m.percakapan_id) return prev;
-              if (prev.pesan.some((x) => x.id === m.id)) return prev;
-              return {
-                ...prev,
-                pesan: [
-                  ...prev.pesan,
-                  {
-                    id: m.id!,
-                    percakapan_id: m.percakapan_id!,
-                    pengirim_id: m.pengirim_id ?? null,
-                    pengirim_peran: m.pengirim_peran ?? "sistem",
-                    isi: m.isi!,
-                    sitasi: parseSitasi(m.sitasi),
-                    dibuat_pada: m.dibuat_pada ?? new Date().toISOString(),
-                  },
-                ],
-              };
-            });
-          }
-          void muatUlangSemua();
-        },
-      )
-      .subscribe((st) => {
-        realtimeOkRef.current = st === "SUBSCRIBED";
-      });
+    const lepas = langgananLiveChatAdmin({
+      percakapanBerubah: () => void muatUlangSemua(),
+      pesan: (pesan) => {
+        if (aktifId && pesan.percakapan_id === aktifId) {
+          setDetail((prev) => {
+            if (!prev || prev.percakapan.id !== pesan.percakapan_id) return prev;
+            if (prev.pesan.some((x) => x.id === pesan.id)) return prev;
+            return { ...prev, pesan: [...prev.pesan, pesan] };
+          });
+        }
+        void muatUlangSemua();
+      },
+      terhubung: (terhubung) => {
+        realtimeOkRef.current = terhubung;
+      },
+    });
 
     const fallback = setInterval(() => {
       if (!realtimeOkRef.current) void muatUlangSemua();
@@ -173,7 +136,7 @@ export function PanelLiveChat({
 
     return () => {
       clearInterval(fallback);
-      void supabase.removeChannel(channel);
+      lepas();
     };
   }, [aktifId, muatUlangSemua]);
 

@@ -126,7 +126,7 @@ export type InputPengajar = z.infer<typeof skemaPengajar>;
 
 /** Data `options.data` untuk supabase.auth.signUp (docs/SERAH-TERIMA-FE.md). Email dan password tidak ikut. */
 export function dataSignUp(input: InputDaftar): Record<string, unknown> {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- field dibuang dengan destrukturisasi, sengaja tidak dipakai
   const { email: _e, password: _p, ulangi_password: _u, setuju_privasi, ...data } = input;
   const bersih: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(data)) if (v !== "" && v !== undefined) bersih[k] = v;
