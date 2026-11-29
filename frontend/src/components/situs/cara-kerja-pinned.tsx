@@ -173,13 +173,18 @@ export function CaraKerjaPinned() {
       ref={section}
       aria-labelledby="judul-cara"
       data-tanpa-animasi
-      className="relative isolate bg-surface-sunken py-16 md:py-24"
+      className="relative isolate py-16 md:py-24"
     >
       {/*
-        Cahaya warna lembut di latar. Dipotong oleh lapisannya sendiri (saudara, bukan leluhur kolom sticky):
-        overflow apa pun pada <section> bisa mematikan `position: sticky` di sebagian browser.
+        Tanpa warna latar sendiri: memakai latar halaman yang sama dengan section di atas & bawahnya, jadi alurnya menyatu.
+        Cahaya warna lembut dipotong oleh lapisannya sendiri (saudara, bukan leluhur kolom sticky: overflow apa pun pada
+        <section> bisa mematikan `position: sticky` di sebagian browser) dan dipudarkan di tepi atas/bawah lewat mask,
+        sehingga tidak ada garis potong di batas section.
       */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
+      >
         <div className="absolute -left-40 bottom-0 size-[520px] rounded-full bg-coding-dasar-strong/25 blur-3xl [[data-theme=dark]_&]:opacity-35" />
         <div className="absolute -right-40 top-10 size-[560px] rounded-full bg-kelas-reguler-strong/30 blur-3xl" />
       </div>
@@ -276,10 +281,10 @@ export function CaraKerjaPinned() {
 
         {/* Kolom kanan: kartu langkah di sepanjang garis vertikal. */}
         {/*
-          Jarak antarkartu dibuat lebar (berbasis tinggi layar) agar saat satu kartu di tengah layar, kartu berikutnya
-          belum terlihat jelas. Ruang atas memastikan kolom kiri sudah menempel (dan utuh) saat kartu pertama tiba di
-          garis acuan: tengah kartu pertama ≥ (tinggi layar − 7rem) / 2 dari atas kolom. Ruang bawah membuat panel kiri
-          tetap menempel sampai langkah terakhir selesai dibaca.
+          Jarak antarkartu rapat (12vh di desktop, 2rem di tablet) agar tahapan terasa berurutan; kartu aktif tetap
+          ditentukan dari garis acuan. Ruang atas memastikan kolom kiri sudah menempel (dan utuh) saat kartu pertama tiba
+          di garis acuan: tengah kartu pertama ≥ (tinggi layar − 7rem) / 2 dari atas kolom. Ruang bawah membuat panel
+          kiri tetap menempel sampai langkah terakhir selesai dibaca.
         */}
         {/* Ponsel: timeline statis ringkas (nomor, judul, keterangan) sesuai rancangan mobile. */}
         <ol className="relative flex flex-col md:hidden">
@@ -301,7 +306,7 @@ export function CaraKerjaPinned() {
 
         <ol
           ref={daftar}
-          className="relative flex flex-col gap-3 max-md:hidden pl-10 sm:pl-12 md:gap-[24vh] lg:gap-[34vh] lg:pb-[30vh] lg:pt-[max(2rem,calc(50vh-180px))]"
+          className="relative flex flex-col gap-3 max-md:hidden pl-10 sm:pl-12 md:gap-8 lg:gap-[12vh] lg:pb-[30vh] lg:pt-[max(2rem,calc(50vh-180px))]"
         >
           <span aria-hidden className="absolute bottom-0 left-3 top-0 w-1 -translate-x-1/2 rounded-full bg-border sm:left-4 lg:bottom-[30vh]" />
           <span
