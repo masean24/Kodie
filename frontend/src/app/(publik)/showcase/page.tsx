@@ -156,7 +156,11 @@ export default function HalamanShowcase() {
                   </div>
                   <h2 className="text-xl font-bold">{k.judul}</h2>
                   <p className="text-base leading-7 text-text-muted">{k.ket}</p>
-                  <pre className="overflow-x-auto rounded-card-sm bg-surface-sunken p-4 font-mono text-sm leading-6 text-text">
+                  <pre
+                    tabIndex={0}
+                    aria-label={`Kode contoh ${k.judul}`}
+                    className="overflow-x-auto rounded-card-sm bg-surface-sunken p-4 font-mono text-sm leading-6 text-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
                     <code>{k.kode}</code>
                   </pre>
                   <TombolTautan href="/lab" varian="kedua" panah className="mt-auto self-start">

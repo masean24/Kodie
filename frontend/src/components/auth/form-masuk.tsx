@@ -95,7 +95,7 @@ export function FormMasuk({
       </p>
       {demo ? (
         <details className="mt-6 rounded-card-sm bg-surface p-4 text-sm">
-          <summary className="cursor-pointer font-bold max-md:py-3">{demo.judul}</summary>
+          <summary className="cursor-pointer py-3 font-bold">{demo.judul}</summary>
           <p className="mt-2">Password semua akun: {demo.password}</p>
           <ul className="mt-1 list-disc pl-5">
             {demo.akun.map((a) => (

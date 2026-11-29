@@ -232,6 +232,7 @@ export default async function DashboardAdmin() {
 
             <div>
               <div
+                role="img"
                 aria-label={`Proporsi platform ${persenPlatform}% dan pengajar ${persenPengajar}%`}
                 className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface-sunken"
               >
@@ -351,7 +352,7 @@ export default async function DashboardAdmin() {
             </div>
             <Link
               href="/admin/kelas"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+              className="inline-flex min-h-touch items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
               Kelola kelas <ArrowRight aria-hidden className="size-3.5" />
             </Link>

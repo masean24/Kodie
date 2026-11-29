@@ -1286,7 +1286,8 @@ export function WidgetKiko({
                 // Abaikan
               }
             }}
-            className="grid size-6 shrink-0 place-items-center rounded-full text-white/75 hover:bg-white/10 hover:text-white"
+            // Ikon tetap 24 px, area sentuh diperluas ke 44 px lewat ::before.
+            className="relative grid size-6 shrink-0 place-items-center rounded-full text-white/75 before:absolute before:-inset-2.5 before:content-[''] hover:bg-white/10 hover:text-white"
           >
             <X aria-hidden className="size-3.5" />
           </button>

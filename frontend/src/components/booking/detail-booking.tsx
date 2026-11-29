@@ -111,12 +111,12 @@ async function PanelBayar({ r, info }: { r: BookingRinci; info: InfoPembayaran }
                 <dt className="text-sm text-text-muted">Bank</dt>
                 <dd className="font-bold">{info.nama_bank || "-"}</dd>
               </div>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <dt className="text-sm text-text-muted">Nomor rekening</dt>
-                  <dd className="font-display text-lg font-semibold">{info.nomor_rekening || "-"}</dd>
-                </div>
-                {info.nomor_rekening ? <TombolSalin teks={info.nomor_rekening} label="nomor rekening" /> : null}
+              <div>
+                <dt className="text-sm text-text-muted">Nomor rekening</dt>
+                <dd className="flex flex-wrap items-end justify-between gap-3">
+                  <span className="font-display text-lg font-semibold">{info.nomor_rekening || "-"}</span>
+                  {info.nomor_rekening ? <TombolSalin teks={info.nomor_rekening} label="nomor rekening" /> : null}
+                </dd>
               </div>
               <div>
                 <dt className="text-sm text-text-muted">Atas nama</dt>
@@ -140,7 +140,7 @@ async function PanelBayar({ r, info }: { r: BookingRinci; info: InfoPembayaran }
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <Lencana nada="sukses">Nominal otomatis {formatRupiah(b.total)}</Lencana>
                   {infoMerchant?.merchantNama ? (
-                    <span className="text-xs font-medium text-text-muted">{infoMerchant.merchantNama}</span>
+                    <span className="text-sm font-medium text-text-muted">{infoMerchant.merchantNama}</span>
                   ) : null}
                 </div>
               ) : null}

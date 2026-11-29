@@ -128,7 +128,7 @@ Setiap paket terdiri atas **4 sesi** (1 kali per minggu) dilengkapi **silabus pu
 
 Seluruh akun demo di bawah ini tersedia untuk pengujian alur lengkap (booking, QRIS dinamis, trial gratis, referral, Google Meet, Bit-Cat Mentor, chatbot Kiko, verifikasi admin, dan log aktivitas user).
 
-- **Password untuk semua akun demo:** `DemoSeventX123!` *(atau sesuai `DEMO_USER_PASSWORD` di `backend/.env`)*
+- **Password untuk semua akun demo:** `DemoSeventX123!`
 
 | Peran | Email | Keterangan Skenario |
 | --- | --- | --- |

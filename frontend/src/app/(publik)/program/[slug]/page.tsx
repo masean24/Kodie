@@ -76,12 +76,13 @@ async function Isi({ params }: { params: Promise<{ slug: string }> }) {
               { ikon: GraduationCap, label: "Untuk", isi: labelJenjang(p.jenjang, p.kelas_min, p.kelas_maks) },
               { ikon: Users, label: "Ukuran kelas", isi: `Maksimal ${kapasitas} siswa` },
             ].map((r) => (
-              <div key={r.label} className="flex gap-3">
-                <r.ikon aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
-                <div>
-                  <dt className="text-sm text-text-muted">{r.label}</dt>
-                  <dd className="font-bold">{r.isi}</dd>
-                </div>
+              // dt/dd harus anak langsung pembungkus di dalam <dl>; ikon ditaruh di dalam dt (WCAG 1.3.1).
+              <div key={r.label} className="relative pl-8">
+                <dt className="text-sm text-text-muted">
+                  <r.ikon aria-hidden className="absolute left-0 top-1 size-5 text-primary" />
+                  {r.label}
+                </dt>
+                <dd className="font-bold">{r.isi}</dd>
               </div>
             ))}
           </dl>

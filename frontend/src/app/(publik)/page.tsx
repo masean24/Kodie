@@ -440,7 +440,11 @@ function Nilai() {
         </Muncul>
 
         {/* Ponsel: kartu geser ringkas (scroll-snap); md ke atas: grid 3 kolom. */}
-        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
+        {/* tabIndex: area gulir di ponsel harus bisa difokus & digeser dengan keyboard (axe scrollable-region-focusable). */}
+        <ul
+          tabIndex={0}
+          aria-label="Keunggulan Kodie, geser ke samping untuk melihat semua"
+          className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
           {KEUNGGULAN.map((k, i) => (
             <Muncul as="li" key={k.judul} tunda={i * 0.08} className="flex w-[72%] shrink-0 snap-start md:w-auto">
               <article className="flex w-full flex-col rounded-card border border-border bg-surface p-4 shadow-kartu transition-[border-color,box-shadow] duration-300 hover:border-primary hover:shadow-kartu-hover md:p-6">

@@ -107,7 +107,7 @@ export default async function HalamanDetailPengajarAdmin({
       <div>
         <Link
           href="/admin/pengajar"
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-muted hover:text-text max-md:min-h-touch"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-muted hover:text-text min-h-touch"
         >
           <ArrowLeft data-kembali aria-hidden className="size-4" /> Kembali ke daftar pengajar
         </Link>
@@ -155,7 +155,7 @@ export default async function HalamanDetailPengajarAdmin({
                   href={profil.cv_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                  className="mt-1 inline-flex min-h-touch items-center gap-1 font-bold text-primary hover:underline"
                 >
                   <ExternalLink aria-hidden className="size-4" /> Lihat tautan CV / portofolio
                 </a>

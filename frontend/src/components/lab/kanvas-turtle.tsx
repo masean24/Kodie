@@ -106,7 +106,7 @@ export function KanvasTurtle({ adegan, putaran }: { adegan: Adegan | null; putar
               aria-checked={kecepatan === k}
               onClick={() => setKecepatan(k)}
               className={cx(
-                "min-h-[36px] max-md:min-h-touch rounded-full px-3 text-sm font-bold transition-colors",
+                "min-h-touch rounded-full px-3 text-sm font-bold transition-colors",
                 kecepatan === k ? "bg-primary text-primary-foreground" : "text-text-muted hover:bg-surface-sunken hover:text-text",
               )}
             >

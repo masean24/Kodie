@@ -97,7 +97,7 @@ export default async function DashboardPengajar() {
           judul="Sesi aktif & mendatang"
           id="judul-sesi-pengajar"
           aksi={
-            <Link href="/mengajar/kelas" className="font-display text-sm font-semibold text-primary hover:underline max-md:inline-flex max-md:min-h-touch max-md:items-center">
+            <Link href="/mengajar/kelas" className="font-display text-sm font-semibold text-primary hover:underline inline-flex min-h-touch items-center">
               Semua kelas
             </Link>
           }

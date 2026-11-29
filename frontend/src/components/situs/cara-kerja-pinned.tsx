@@ -183,7 +183,7 @@ export function CaraKerjaPinned() {
       */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)] max-md:[[data-theme=dark]_&]:opacity-40"
       >
         <div className="absolute -left-40 bottom-0 size-[520px] rounded-full bg-coding-dasar-strong/25 blur-3xl [[data-theme=dark]_&]:opacity-35" />
         <div className="absolute -right-40 top-10 size-[560px] rounded-full bg-kelas-reguler-strong/30 blur-3xl" />
@@ -293,7 +293,7 @@ export function CaraKerjaPinned() {
               {i < LANGKAH.length - 1 ? (
                 <span aria-hidden className="absolute bottom-0 left-[1.125rem] top-9 w-0.5 -translate-x-1/2 bg-border" />
               ) : null}
-              <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-primary font-mono-kodie text-sm font-bold text-white">
+              <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-primary font-mono-kodie text-sm font-bold text-primary-foreground">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0 pt-0.5">
