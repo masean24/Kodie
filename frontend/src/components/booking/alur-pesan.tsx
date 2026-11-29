@@ -115,6 +115,12 @@ export function AlurPesan({ kelas, kandidat, untukDiriSendiri, fiturLanjutan = f
                         {labelKelas(k.jenjang, k.kelas)}
                         {k.alasan ? ` · Tidak cocok: ${k.alasan}` : ""}
                       </span>
+                      {/* Datang dari tombol trial (?trial=1): beri tahu sejak awal bila jatah trial anak ini sudah terpakai. */}
+                      {fiturLanjutan && awalTrial && !k.alasan && k.sudahTrial ? (
+                        <span className="mt-1 block text-sm font-semibold text-warning">
+                          Sudah pernah ikut trial gratis. Masih bisa memesan paket 4 sesi.
+                        </span>
+                      ) : null}
                     </span>
                   </label>
                 );

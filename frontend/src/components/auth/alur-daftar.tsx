@@ -27,7 +27,7 @@ import { KartuAuth, Kelompok, Langkah, PesanFormulir, fokusGalatPertama } from "
 export type PeranDaftar = "orang_tua" | "siswa";
 
 const PILIHAN: { peran: PeranDaftar; judul: string; ket: string; ikon: LucideIcon }[] = [
-  { peran: "orang_tua", judul: "Orang tua atau wali", ket: "Untuk mendaftarkan anak SD, SMP, atau SMA dan membayar kelas.", ikon: Users },
+  { peran: "orang_tua", judul: "Orang tua atau wali", ket: "Untuk mendaftarkan anak TK, SD, SMP, atau SMA dan membayar kelas.", ikon: Users },
   { peran: "siswa", judul: "Siswa SMP atau SMA", ket: "Akunmu aktif setelah orang tua menyetujui lewat link.", ikon: GraduationCap },
 ];
 

@@ -19,6 +19,7 @@ const PESAN_PIKSEL = {
   halte: "Lagi baca materi seru! 📖",
   kafe: "Kopi + Kode = ☕💻",
   drone: "Paket kode terkirim! 📦",
+  kenal: "Kenalan dengan komputer, yuk! 🖱️",
   coding: "Yuk kuasai logika coding dasar! 💡",
   reguler: "Belajar konsisten tiap minggu! 📅",
   simulasi: "Cicipi kuliah jurusan IT! 🎓",
@@ -45,6 +46,7 @@ const KOLOM_NAVIGASI: {
   {
     judul: "Program",
     item: [
+      { jenis: "link", href: "/program/kenal-komputer", label: "Kenal Komputer", sumber: "kenal" },
       { jenis: "link", href: "/program/coding-dasar", label: "Coding Dasar", sumber: "coding" },
       {
         jenis: "link",

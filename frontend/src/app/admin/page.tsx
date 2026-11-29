@@ -238,7 +238,7 @@ export default async function DashboardAdmin() {
                 <div className="bg-primary transition-all" style={{ width: `${persenPlatform}%` }} />
                 <div className="bg-success transition-all" style={{ width: `${persenPengajar}%` }} />
               </div>
-              <p className="mt-2 text-xs text-text-muted">
+              <p className="mt-2 text-sm text-text-muted">
                 Porsi platform {persenPlatform}% · Porsi pengajar {persenPengajar}% · Honor sudah dibayar{" "}
                 <strong className="font-semibold text-text tabular-nums">
                   {formatRupiah(statistik.pendapatan.honor_dibayar)}
@@ -248,30 +248,30 @@ export default async function DashboardAdmin() {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-card-sm bg-surface-sunken p-3.5">
-                <p className="text-xs font-medium text-text-muted">Omzet kotor</p>
+                <p className="text-sm font-medium text-text-muted">Omzet kotor</p>
                 <p className="mt-1 font-display text-lg font-bold tabular-nums">
                   {formatRupiah(statistik.pendapatan.omzet_kotor)}
                 </p>
-                <p className="mt-0.5 text-xs text-text-muted">Setelah potongan referral</p>
+                <p className="mt-0.5 text-sm text-text-muted">Setelah potongan referral</p>
               </div>
               <div className="rounded-card-sm bg-surface-sunken p-3.5">
-                <p className="text-xs font-medium text-text-muted">Bagian pengajar (30–40%)</p>
+                <p className="text-sm font-medium text-text-muted">Bagian pengajar (30–40%)</p>
                 <p className="mt-1 font-display text-lg font-bold tabular-nums">
                   {formatRupiah(statistik.pendapatan.bagian_pengajar)}
                 </p>
-                <p className="mt-0.5 text-xs text-text-muted">
+                <p className="mt-0.5 text-sm text-text-muted">
                   Honor tercatat {formatRupiah(statistik.pendapatan.honor_tercatat)}
                 </p>
               </div>
               <div className="rounded-card-sm bg-surface-sunken p-3.5">
-                <p className="inline-flex items-center gap-1 text-xs font-medium text-text-muted">
+                <p className="inline-flex items-center gap-1 text-sm font-medium text-text-muted">
                   <Tag aria-hidden className="size-3.5" />
                   Kode referral dipakai
                 </p>
                 <p className="mt-1 font-display text-lg font-bold tabular-nums">
                   {statistik.pendapatan.booking_referral} paket
                 </p>
-                <p className="mt-0.5 text-xs text-text-muted">
+                <p className="mt-0.5 text-sm text-text-muted">
                   Diskon siswa {formatRupiah(statistik.pendapatan.total_potongan_referral)}
                 </p>
               </div>
@@ -288,31 +288,31 @@ export default async function DashboardAdmin() {
                   </p>
                   <p className="mt-1 font-display text-3xl font-bold tabular-nums">{statistik.pengguna.total} akun</p>
                 </div>
-                <span className="rounded-full bg-surface-sunken px-3 py-1 text-xs font-semibold text-text-muted tabular-nums">
+                <span className="rounded-full bg-surface-sunken px-3 py-1 text-sm font-semibold text-text-muted tabular-nums">
                   {statistik.pengguna.profil_siswa} profil siswa
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2.5">
                 <div className="rounded-card-sm bg-surface-sunken p-3">
-                  <p className="text-xs text-text-muted">Orang tua</p>
+                  <p className="text-sm text-text-muted">Orang tua</p>
                   <p className="mt-0.5 font-display text-xl font-bold tabular-nums">
                     {statistik.pengguna.orang_tua}
                   </p>
                 </div>
                 <div className="rounded-card-sm bg-surface-sunken p-3">
-                  <p className="text-xs text-text-muted">Siswa</p>
+                  <p className="text-sm text-text-muted">Siswa</p>
                   <p className="mt-0.5 font-display text-xl font-bold tabular-nums">
                     {statistik.pengguna.siswa_mandiri}
                   </p>
                 </div>
                 <div className="rounded-card-sm bg-surface-sunken p-3">
-                  <p className="text-xs text-text-muted">Pengajar</p>
+                  <p className="text-sm text-text-muted">Pengajar</p>
                   <p className="mt-0.5 font-display text-xl font-bold tabular-nums">
                     {statistik.pengguna.pengajar_terverifikasi}
                   </p>
                   {statistik.pengguna.pengajar_menunggu > 0 ? (
-                    <p className="text-[11px] font-medium text-warning">
+                    <p className="text-sm font-medium text-warning">
                       +{statistik.pengguna.pengajar_menunggu} antre
                     </p>
                   ) : null}
@@ -379,18 +379,18 @@ export default async function DashboardAdmin() {
                       <tr key={item.booking_id} className="align-middle hover:bg-surface-sunken/50">
                         <td className="px-4 py-3.5">
                           <p className="font-semibold">{item.siswa_nama}</p>
-                          <p className="text-xs text-text-muted">
+                          <p className="text-sm text-text-muted">
                             {labelKelas(item.siswa_jenjang, item.siswa_kelas)} · {item.kode}
                           </p>
                         </td>
                         <td className="px-4 py-3.5">
                           <p className="font-medium">{item.pemesan_nama}</p>
-                          <p className="text-xs text-text-muted">{NAMA_PERAN[item.pemesan_peran]}</p>
+                          <p className="text-sm text-text-muted">{NAMA_PERAN[item.pemesan_peran]}</p>
                         </td>
                         <td className="px-4 py-3.5">
                           <div className="flex flex-col items-start gap-1">
                             <TagProgram slug={item.program_slug}>{item.program_nama}</TagProgram>
-                            <span className="text-xs text-text-muted">
+                            <span className="text-sm text-text-muted">
                               Level {item.kelas_level} · {item.pengajar_nama}
                             </span>
                           </div>
@@ -418,7 +418,7 @@ export default async function DashboardAdmin() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold">{item.siswa_nama}</p>
-                        <p className="text-xs text-text-muted">
+                        <p className="text-sm text-text-muted">
                           {labelKelas(item.siswa_jenjang, item.siswa_kelas)} · Pemesan: {item.pemesan_nama} (
                           {NAMA_PERAN[item.pemesan_peran]})
                         </p>
@@ -432,11 +432,11 @@ export default async function DashboardAdmin() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <TagProgram slug={item.program_slug}>{item.program_nama}</TagProgram>
-                      <span className="text-xs text-text-muted">
+                      <span className="text-sm text-text-muted">
                         Level {item.kelas_level} · {item.pengajar_nama}
                       </span>
                     </div>
-                    <p className="text-xs text-text-muted">
+                    <p className="text-sm text-text-muted">
                       Sesi 1: {item.sesi_1_mulai_pada ? formatTanggalJam(item.sesi_1_mulai_pada) : "Belum terjadwal"} ·{" "}
                       {item.kode}
                     </p>

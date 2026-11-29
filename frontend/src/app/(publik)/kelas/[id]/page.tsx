@@ -134,10 +134,20 @@ async function Isi({
 
       <aside aria-label="Harga dan pemesanan" className="lg:sticky lg:top-24">
         <Kartu className="flex flex-col gap-4">
-          <div>
-            <p className="font-display text-28 font-semibold leading-8">{formatRupiah(k.harga_paket)}</p>
-            <p className="text-sm text-text-muted">per paket {k.jumlah_sesi} sesi</p>
-          </div>
+          {trial && k.bisa_dibooking ? (
+            // Mode trial (?trial=1): yang dipesan Sesi 1 gratis; harga paket tetap disebut untuk lanjutan.
+            <div>
+              <p className="font-display text-28 font-semibold leading-8">Rp0</p>
+              <p className="text-sm text-text-muted">
+                Trial gratis Sesi 1. Lanjut paket {k.jumlah_sesi} sesi {formatRupiah(k.harga_paket)}.
+              </p>
+            </div>
+          ) : (
+            <div>
+              <p className="font-display text-28 font-semibold leading-8">{formatRupiah(k.harga_paket)}</p>
+              <p className="text-sm text-text-muted">per paket {k.jumlah_sesi} sesi</p>
+            </div>
+          )}
           <SisaKursi k={k} />
           {penuh && (pemesan === "orang_tua" || pemesan === "siswa") ? (
             <TombolWaitlist
@@ -172,6 +182,16 @@ async function Isi({
                 Pesan kelas
               </p>
               <p className="text-sm text-text-muted">Pemesanan hanya untuk akun orang tua dan siswa.</p>
+            </>
+          ) : pemesan === "siswa" && pengguna?.status !== "aktif" ? (
+            // Siswa SMP/SMA yang belum disetujui orang tua (AUD-SIS-01), sesuai janji di /siswa/persetujuan.
+            <>
+              <p className={kelasTombol("utama", "lg", "w-full")} aria-disabled="true">
+                Menunggu persetujuan orang tua
+              </p>
+              <TombolTautan href="/siswa/persetujuan" varian="kedua" className="w-full">
+                Kirim link persetujuan
+              </TombolTautan>
             </>
           ) : (
             <TombolTautan

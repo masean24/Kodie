@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const IKON_KEUNTUNGAN: LucideIcon[] = [CalendarClock, Laptop, BookOpenCheck, Sparkles];
 
 const TEKS_KARIER =
-  "Untuk mahasiswa, lulusan, dan pencari kerja yang ingin mengajar coding dan teknologi ke siswa SD sampai SMA. Daring, paruh waktu, dengan jadwal yang kamu atur sendiri.";
+  "Untuk mahasiswa, lulusan, dan pencari kerja yang ingin mengajar coding dan teknologi ke anak TK sampai siswa SMA. Daring, paruh waktu, dengan jadwal yang kamu atur sendiri.";
 
 export default function HalamanKarier() {
   return (

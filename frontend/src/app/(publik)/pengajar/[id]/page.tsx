@@ -31,6 +31,8 @@ export async function generateMetadata({ params }: PageProps<"/pengajar/[id]">):
           description: `Pengajar terverifikasi Kodie: ${keteranganPengajar(p)}.`,
           url: pathProfil,
           type: "profile",
+          // `openGraph` halaman menimpa milik layout akar sepenuhnya, jadi gambar bawaan harus disebut lagi.
+          images: [{ url: "/og-kodie.png", width: 1200, height: 630, alt: "Kodie — From Hello World to Hello Future" }],
         },
       }
     : { title: "Pengajar tidak ditemukan" };

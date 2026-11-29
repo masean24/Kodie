@@ -57,7 +57,7 @@ export function LencanaBand({ children, className }: { children: ReactNode; clas
   );
 }
 
-/** Sorotan lime di judul band yang "meletup" setelah kata-kata judul, sama seperti pill "SD sampai SMA". */
+/** Sorotan lime di judul band yang "meletup" setelah kata-kata judul, sama seperti pill "TK sampai SMA". */
 export function SorotanBand({ children }: { children: string }) {
   return (
     <span data-hero="pil" className="hero-muncul inline-block">

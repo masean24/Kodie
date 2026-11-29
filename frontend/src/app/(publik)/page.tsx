@@ -199,7 +199,7 @@ const TEKS_HERO =
 /**
  * Hero beranda, mengikuti redesain `docs/kodie_landing_page_redesign.html` section 1 dengan perbaikan:
  * badge melayang ditempatkan di luar area ubin (tidak menimpa ikon), teks minimal 14 px,
- * pill "SD sampai SMA" tidak terlipat, keterangan "Gratis · 12 soal · Tanpa akun" diberi label
+ * pill "TK sampai SMA" tidak terlipat, keterangan "Gratis · 12 soal · Tanpa akun" diberi label
  * agar jelas milik tes minat, dan tinggi hero pas satu layar.
  */
 function Pahlawan() {
@@ -224,7 +224,7 @@ function Pahlawan() {
               <br />
               <span data-hero="pil" className="hero-muncul mt-3 inline-block">
                 <span className="inline-block -rotate-1 whitespace-nowrap rounded-2xl bg-highlight-on-block-bg px-4 py-1 text-highlight-on-block-fg shadow-mengambang">
-                  SD sampai SMA
+                  TK sampai SMA
                 </span>
               </span>
             </h1>

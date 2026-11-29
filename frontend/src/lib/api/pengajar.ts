@@ -148,6 +148,29 @@ export async function ambilPengajarPublik(idAtauSlug: string): Promise<PengajarP
 }
 
 /**
+ * Slug semua pengajar terverifikasi (view `pengajar_publik`), untuk `sitemap.xml`. Daftar kosong bila gagal atau
+ * backend belum punya kolom slug, supaya peta situs tetap terbentuk. Batas waktu 5 detik agar build tidak menggantung.
+ */
+export async function ambilSemuaSlugPengajar(): Promise<string[]> {
+  if (pakaiMock) {
+    const profils = storeMock().profilPengajar;
+    return pengajarMock
+      .map((p) => profils.find((x) => x.pengguna_id === p.id)?.slug ?? p.slug ?? null)
+      .filter((s): s is string => Boolean(s));
+  }
+  try {
+    const { data, error } = await clientPublik()
+      .from("pengajar_publik")
+      .select("slug")
+      .abortSignal(AbortSignal.timeout(5000));
+    if (error) return [];
+    return ((data ?? []) as { slug?: string | null }[]).map((r) => r.slug).filter((s): s is string => Boolean(s));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Slug profil untuk ID pengajar, dipakai proxy agar tautan lama `/pengajar/<uuid>` dialihkan dengan status 307
  * sebelum halaman dirender. Null bila tidak ada atau permintaan gagal (mis. backend lama tanpa kolom slug): halaman tetap
  * menangani tautan UUID sendiri sebagai cadangan.

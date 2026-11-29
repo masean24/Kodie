@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { POSISI } from "@/lib/karier";
 import { fiturLanjutan } from "@/lib/api/sumber";
+import { ambilSemuaSlugPengajar } from "@/lib/api/pengajar";
 
 const SITUS = (process.env.NEXT_PUBLIC_SITE_URL || "https://kodie.xevora.me").replace(/\/$/, "");
 
@@ -15,8 +16,12 @@ const SLUG_PROGRAM = [
   "simulasi-jurusan-it",
 ];
 
-/** Peta situs halaman publik. Area login, persetujuan, dan API tidak dimasukkan. */
-export default function sitemap(): MetadataRoute.Sitemap {
+/**
+ * Peta situs halaman publik. Area login, persetujuan, dan API tidak dimasukkan.
+ * Profil pengajar terverifikasi (`/pengajar/<slug>`) ikut dicantumkan; daftar kosong bila backend tidak terjangkau.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const slugPengajar = await ambilSemuaSlugPengajar();
   const rute: { path: string; prioritas: number }[] = [
     { path: "", prioritas: 1 },
     { path: "/program", prioritas: 0.9 },
@@ -27,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/showcase", prioritas: 0.6 },
     { path: "/karier", prioritas: 0.6 },
     ...POSISI.map((p) => ({ path: `/karier/${p.slug}`, prioritas: 0.5 })),
+    ...slugPengajar.map((s) => ({ path: `/pengajar/${s}`, prioritas: 0.5 })),
     { path: "/kebijakan-privasi", prioritas: 0.4 },
     { path: "/daftar", prioritas: 0.5 },
     { path: "/masuk", prioritas: 0.3 },
