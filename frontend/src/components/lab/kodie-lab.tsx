@@ -5,7 +5,7 @@ import { MotionConfig, motion } from "motion/react";
 import { Code2, Copy, Eraser, FileCode2, Lightbulb, Loader2, Play, Puzzle, RotateCcw, Square, Terminal, Turtle, X } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { blokKePython, CONTOH_BLOK, jalankanBlok } from "@/lib/lab/blok";
-import { mintaPetunjukLab, type BerkasTemuan, type ResponsLabMentor, type TemuanLab } from "@/lib/lab/mentor";
+import { analisisLokalLab, mintaPetunjukLab, type BerkasTemuan, type ResponsLabMentor, type TemuanLab } from "@/lib/lab/mentor";
 import { jalankanPerintah, type Adegan, type PerintahTurtle } from "@/lib/lab/turtle";
 import { AvatarBitCat } from "./avatar-bit-cat";
 import dynamic from "next/dynamic";
@@ -196,6 +196,10 @@ function IsiKodieLab() {
   const [memuatMentor, setMemuatMentor] = useState(false);
   const [galatMentor, setGalatMentor] = useState<string | null>(null);
   const [hasilMentor, setHasilMentor] = useState<ResponsLabMentor | null>(null);
+  /** `true` bila kode diubah setelah pemeriksaan terakhir: nomor baris di `hasilMentor` mungkin sudah bergeser. */
+  const [hasilMentorBasi, setHasilMentorBasi] = useState(false);
+  /** Pemeriksaan lokal yang berjalan sendiri saat kode diketik, supaya lencana "Cek" muncul tanpa menekan tombol. */
+  const [hasilOtomatis, setHasilOtomatis] = useState<ResponsLabMentor | null>(null);
   const [adaGalatTerbaru, setAdaGalatTerbaru] = useState(false);
   const [ajakanGalatTutup, setAjakanGalatTutup] = useState(false);
   const [fokusBaris, setFokusBaris] = useState<FokusBaris | null>(null);
@@ -301,6 +305,7 @@ function IsiKodieLab() {
     setMemuatMentor(false);
     setGalatMentor(null);
     setHasilMentor(null);
+    setHasilMentorBasi(false);
     setAdaGalatTerbaru(false);
     setAjakanGalatTutup(false);
     setFokusBaris(null);
@@ -324,6 +329,8 @@ function IsiKodieLab() {
   };
 
   const jalankan = () => {
+    // Galat dari putaran ini ikut dibaca pemeriksaan otomatis, jadi hasil "Periksa kode" sebelumnya tidak dipakai lagi.
+    setHasilMentorBasi(true);
     setAdaGalatTerbaru(false);
     setAjakanGalatTutup(false);
     if (mode === "web") {
@@ -365,11 +372,13 @@ function IsiKodieLab() {
     perbarui((k) => ({ ...k, mode: m }));
   };
 
-  const ubahKode = (b: BahasaLab, nilai: string) =>
+  const ubahKode = (b: BahasaLab, nilai: string) => {
+    setHasilMentorBasi(true);
     perbarui((k) => {
       if (b === "python") return mode === "turtle" ? { ...k, turtle: nilai } : { ...k, python: nilai };
       return { ...k, web: { ...k.web, [b]: nilai } };
     });
+  };
 
   const kembalikanContoh = () => {
     if (!window.confirm(PESAN_KEMBALIKAN[mode])) return;
@@ -454,6 +463,7 @@ function IsiKodieLab() {
       );
       if (mentorAbortRef.current === controller) {
         setHasilMentor(resp);
+        setHasilMentorBasi(false);
         // Mulai dari temuan di berkas yang sedang dibuka; bila tidak ada, temuan pertama.
         const diBerkasIni = resp.temuan.find((t) => t.berkas === berkasUntukMode);
         setTemuanAktifId((diBerkasIni ?? resp.temuan[0])?.id ?? null);
@@ -472,16 +482,41 @@ function IsiKodieLab() {
   const berkasEditorSaatIni: BerkasTemuan =
     mode === "web" ? berkas : mode === "turtle" ? "turtle.py" : mode === "blok" ? "blok" : "main.py";
 
+  // Pemeriksa lokal Bit-Cat berjalan sendiri 400 ms setelah siswa berhenti mengetik (atau setelah program
+  // menghasilkan galat), jadi baris yang bermasalah langsung mendapat lencana "Cek". Mode Blok tidak punya baris.
+  useEffect(() => {
+    if (mode === "blok") return;
+    const galat = (mode === "web" ? konsolWeb : keluaran[mode])
+      .filter((b) => b.aliran === "stderr")
+      .map((b) => b.teks)
+      .slice(-10);
+    const timer = setTimeout(() => {
+      const hasil = analisisLokalLab({
+        mode,
+        level: 1,
+        berkas_aktif: mode === "web" ? berkas : mode === "turtle" ? "turtle.py" : "main.py",
+        kode: mode === "web" ? kode.web : mode === "turtle" ? kode.turtle : kode.python,
+        galat,
+        tujuan: tujuanMentor.trim() || undefined,
+      });
+      setHasilOtomatis(hasil.status === "ada_temuan" ? hasil : null);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [mode, berkas, kode.web, kode.python, kode.turtle, konsolWeb, keluaran, tujuanMentor]);
+
+  // Hasil tombol "Periksa kode" dipakai selama kodenya belum diubah; setelah diubah, hasil pemeriksaan otomatis.
+  const hasilTampil = hasilMentor && (!hasilMentorBasi || mode === "blok") ? hasilMentor : mode === "blok" ? null : hasilOtomatis;
+
   // Temuan yang ditampilkan panel: pilihan pengguna bila masih ada di hasil terbaru, selain itu temuan pertama.
   const idTemuanAktif =
-    hasilMentor && hasilMentor.temuan.some((t) => t.id === temuanAktifId) ? temuanAktifId : (hasilMentor?.temuan[0]?.id ?? null);
+    hasilTampil && hasilTampil.temuan.some((t) => t.id === temuanAktifId) ? temuanAktifId : (hasilTampil?.temuan[0]?.id ?? null);
 
   const penandaAktif = useMemo<PenandaBaris[]>(() => {
-    if (!hasilMentor) return [];
-    return hasilMentor.temuan
+    if (!hasilTampil) return [];
+    return hasilTampil.temuan
       .filter((t): t is TemuanLab & { baris: number } => t.berkas === berkasEditorSaatIni && t.baris !== null)
       .map((t) => ({ baris: t.baris, tingkat: t.tingkat, id: t.id, aktif: panelMentorBuka && t.id === idTemuanAktif }));
-  }, [berkasEditorSaatIni, hasilMentor, idTemuanAktif, panelMentorBuka]);
+  }, [berkasEditorSaatIni, hasilTampil, idTemuanAktif, panelMentorBuka]);
 
   /** Pindah ke berkas & baris temuan. `fokus: false` (tombol panah) hanya menggulir tanpa mengambil fokus keyboard. */
   const pilihTemuan = (t: TemuanLab, fokus = true) => {
@@ -540,7 +575,7 @@ function IsiKodieLab() {
       window.removeEventListener("resize", jadwal);
       if (bingkai) cancelAnimationFrame(bingkai);
     };
-  }, [desktop, panelMentorBuka, idTemuanAktif, berkas, mode, hasilMentor, fokusBaris]);
+  }, [desktop, panelMentorBuka, idTemuanAktif, berkas, mode, hasilTampil, fokusBaris]);
 
   // Ctrl/Cmd + Enter juga berlaku di papan blok (editor kode sudah menanganinya sendiri).
   const pintasanBlok = (e: KeyboardEventReact) => {
@@ -580,7 +615,7 @@ function IsiKodieLab() {
   const panelBitCat = (tampilan: "melayang" | "lembar") => (
     <PanelBitCat
       tampilan={tampilan}
-      hasil={hasilMentor}
+      hasil={hasilTampil}
       memuat={memuatMentor}
       galat={galatMentor}
       tujuan={tujuanMentor}
@@ -657,9 +692,9 @@ function IsiKodieLab() {
           >
             <AvatarBitCat ukuran="kecil" />
             <span>Periksa kode</span>
-            {hasilMentor && hasilMentor.temuan.length > 0 ? (
+            {hasilTampil && hasilTampil.temuan.length > 0 ? (
               <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-danger px-2 py-0.5 text-sm font-bold text-danger-foreground">
-                {hasilMentor.temuan.length}
+                {hasilTampil.temuan.length}
                 <span className="sr-only"> temuan</span>
               </span>
             ) : null}
@@ -749,7 +784,7 @@ function IsiKodieLab() {
                     onClick={() => {
                       setBerkas(b);
                       setFokusBaris(null);
-                      const pertama = hasilMentor?.temuan.find((t) => t.berkas === b);
+                      const pertama = hasilTampil?.temuan.find((t) => t.berkas === b);
                       if (pertama) setTemuanAktifId(pertama.id);
                     }}
                     className={cx(
