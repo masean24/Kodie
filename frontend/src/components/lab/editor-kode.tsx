@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { basicSetup } from "codemirror";
 import { EditorState, Prec, StateEffect, StateField, type Range } from "@codemirror/state";
-import { Decoration, EditorView, keymap, type DecorationSet } from "@codemirror/view";
+import { Decoration, EditorView, WidgetType, keymap, type DecorationSet } from "@codemirror/view";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 import { html } from "@codemirror/lang-html";
@@ -12,10 +12,57 @@ import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 
 export type BahasaLab = "html" | "css" | "js" | "python";
-export type PenandaBaris = { baris: number; tingkat: "error" | "warn" | "hint" };
-export type FokusBaris = { berkas?: string; baris: number; seq: number };
+/** `id` diisi untuk temuan Bit-Cat: baris mendapat lencana "Cek" yang bisa diklik; `aktif` menandai temuan terpilih. */
+export type PenandaBaris = { baris: number; tingkat: "error" | "warn" | "hint"; id?: string; aktif?: boolean };
+/** `fokus: false` hanya menggulir ke baris tanpa memindahkan fokus keyboard ke editor. */
+export type FokusBaris = { berkas?: string; baris: number; seq: number; fokus?: boolean };
 
 const setPenandaEffect = StateEffect.define<PenandaBaris[]>();
+
+/** Penerus klik lencana ke komponen React; diisi per editor lewat `EditorView` → `klikPenandaPeta`. */
+const klikPenandaPeta = new WeakMap<EditorView, (id: string) => void>();
+
+const LABEL_TINGKAT = { error: "galat", warn: "peringatan", hint: "petunjuk" } as const;
+
+/** Lencana "Cek" di ujung baris temuan, membuka petunjuk Bit-Cat untuk baris itu. */
+class LencanaCek extends WidgetType {
+  constructor(
+    readonly id: string,
+    readonly baris: number,
+    readonly tingkat: PenandaBaris["tingkat"],
+    readonly aktif: boolean,
+  ) {
+    super();
+  }
+
+  eq(lain: LencanaCek) {
+    return lain.id === this.id && lain.baris === this.baris && lain.tingkat === this.tingkat && lain.aktif === this.aktif;
+  }
+
+  toDOM(view: EditorView) {
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.className = "cm-lab-cek";
+    tombol.textContent = "Cek";
+    tombol.dataset.bitcatCek = this.id;
+    tombol.dataset.tingkat = this.tingkat;
+    if (this.aktif) tombol.dataset.aktif = "";
+    tombol.setAttribute("aria-label", `Buka petunjuk Bit-Cat untuk ${LABEL_TINGKAT[this.tingkat]} di baris ${this.baris}`);
+    tombol.setAttribute("aria-pressed", this.aktif ? "true" : "false");
+    // mousedown dicegah agar kursor editor tidak berpindah; klik (termasuk Enter/Spasi) membuka petunjuk.
+    tombol.addEventListener("mousedown", (e) => e.preventDefault());
+    tombol.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      klikPenandaPeta.get(view)?.(this.id);
+    });
+    return tombol;
+  }
+
+  ignoreEvent() {
+    return true;
+  }
+}
 
 const penandaField = StateField.define<DecorationSet>({
   create() {
@@ -36,6 +83,11 @@ const penandaField = StateField.define<DecorationSet>({
           builders.push(
             Decoration.line({ attributes: { class: `cm-lab-line-${p.tingkat}` } }).range(line.from),
           );
+          if (p.id) {
+            builders.push(
+              Decoration.widget({ widget: new LencanaCek(p.id, no, p.tingkat, Boolean(p.aktif)), side: 1 }).range(line.to),
+            );
+          }
         }
         return Decoration.set(builders, true);
       }
@@ -111,6 +163,7 @@ export function EditorKode({
   fokusBaris,
   onUbah,
   onJalankan,
+  onKlikPenanda,
 }: {
   bahasa: BahasaLab;
   berkasAktif?: string;
@@ -120,15 +173,19 @@ export function EditorKode({
   fokusBaris?: FokusBaris | null;
   onUbah: (nilai: string) => void;
   onJalankan: () => void;
+  /** Dipanggil saat lencana "Cek" sebuah temuan diklik. */
+  onKlikPenanda?: (id: string) => void;
 }) {
   const wadah = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const ubahRef = useRef(onUbah);
   const jalankanRef = useRef(onJalankan);
+  const klikPenandaRef = useRef(onKlikPenanda);
 
   useEffect(() => {
     ubahRef.current = onUbah;
     jalankanRef.current = onJalankan;
+    klikPenandaRef.current = onKlikPenanda;
   });
 
   useEffect(() => {
@@ -163,11 +220,13 @@ export function EditorKode({
       }),
     });
     viewRef.current = view;
+    klikPenandaPeta.set(view, (id) => klikPenandaRef.current?.(id));
     if (penanda && penanda.length > 0) {
       view.dispatch({ effects: setPenandaEffect.of(penanda) });
     }
     return () => {
       viewRef.current = null;
+      klikPenandaPeta.delete(view);
       view.destroy();
     };
     // Editor dibuat sekali per mount; dokumen lain dimuat dengan mengganti `key`.
@@ -192,7 +251,7 @@ export function EditorKode({
       selection: { anchor: line.from },
       effects: EditorView.scrollIntoView(line.from, { y: "center" }),
     });
-    view.focus();
+    if (fokusBaris.fokus !== false) view.focus();
   }, [berkasAktif, fokusBaris]);
 
   return <div ref={wadah} className="h-full min-h-0 overflow-hidden" />;

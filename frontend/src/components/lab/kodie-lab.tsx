@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as KeyboardEventReact, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as KeyboardEventReact, type ReactNode } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { Code2, Copy, Eraser, FileCode2, Lightbulb, Loader2, Play, Puzzle, RotateCcw, Square, Terminal, Turtle, X } from "lucide-react";
 import { cx } from "@/lib/cx";
@@ -147,6 +147,19 @@ ${js}
 
 const tambahBaris = (lama: Baris[], baru: Baris) => [...lama, baru].slice(-MAKS_BARIS);
 
+/** Lebar >= 1024 px: panel Bit-Cat melayang di samping baris temuan; di bawahnya jadi lembar di bawah layar. */
+const MEDIA_DESKTOP = "(min-width: 1024px)";
+const langgananDesktop = (cb: () => void) => {
+  const mq = window.matchMedia(MEDIA_DESKTOP);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const bacaDesktop = () => window.matchMedia(MEDIA_DESKTOP).matches;
+const bacaDesktopServer = () => false;
+
+/** Jarak atas bawaan panel melayang bila lencana baris temuan tidak terlihat (mis. berkas lain atau mode Blok). */
+const ATAS_PANEL_BAWAAN = 56;
+
 function IsiKodieLab() {
   const [kode, setKode] = useState<Simpanan>(bacaSimpanan);
   const mode = kode.mode;
@@ -186,8 +199,12 @@ function IsiKodieLab() {
   const [adaGalatTerbaru, setAdaGalatTerbaru] = useState(false);
   const [ajakanGalatTutup, setAjakanGalatTutup] = useState(false);
   const [fokusBaris, setFokusBaris] = useState<FokusBaris | null>(null);
+  const [temuanAktifId, setTemuanAktifId] = useState<string | null>(null);
   const mentorAbortRef = useRef<AbortController | null>(null);
   const seqFokusRef = useRef(0);
+  const kolomEditorRef = useRef<HTMLDivElement>(null);
+  const panelMelayangRef = useRef<HTMLDivElement>(null);
+  const desktop = useSyncExternalStore(langgananDesktop, bacaDesktop, bacaDesktopServer);
 
   /** Perbarui kode dan simpan ke localStorage (ditunda 400 ms agar tidak menulis di setiap ketukan). */
   const perbarui = (ubah: (k: Simpanan) => Simpanan) => {
@@ -287,6 +304,7 @@ function IsiKodieLab() {
     setAdaGalatTerbaru(false);
     setAjakanGalatTutup(false);
     setFokusBaris(null);
+    setTemuanAktifId(null);
   };
 
   const jalankanBlokSekarang = () => {
@@ -436,6 +454,9 @@ function IsiKodieLab() {
       );
       if (mentorAbortRef.current === controller) {
         setHasilMentor(resp);
+        // Mulai dari temuan di berkas yang sedang dibuka; bila tidak ada, temuan pertama.
+        const diBerkasIni = resp.temuan.find((t) => t.berkas === berkasUntukMode);
+        setTemuanAktifId((diBerkasIni ?? resp.temuan[0])?.id ?? null);
       }
     } catch (err) {
       if ((err as { name?: string })?.name !== "AbortError" && mentorAbortRef.current === controller) {
@@ -451,21 +472,75 @@ function IsiKodieLab() {
   const berkasEditorSaatIni: BerkasTemuan =
     mode === "web" ? berkas : mode === "turtle" ? "turtle.py" : mode === "blok" ? "blok" : "main.py";
 
+  // Temuan yang ditampilkan panel: pilihan pengguna bila masih ada di hasil terbaru, selain itu temuan pertama.
+  const idTemuanAktif =
+    hasilMentor && hasilMentor.temuan.some((t) => t.id === temuanAktifId) ? temuanAktifId : (hasilMentor?.temuan[0]?.id ?? null);
+
   const penandaAktif = useMemo<PenandaBaris[]>(() => {
     if (!hasilMentor) return [];
     return hasilMentor.temuan
       .filter((t): t is TemuanLab & { baris: number } => t.berkas === berkasEditorSaatIni && t.baris !== null)
-      .map((t) => ({ baris: t.baris, tingkat: t.tingkat }));
-  }, [berkasEditorSaatIni, hasilMentor]);
+      .map((t) => ({ baris: t.baris, tingkat: t.tingkat, id: t.id, aktif: panelMentorBuka && t.id === idTemuanAktif }));
+  }, [berkasEditorSaatIni, hasilMentor, idTemuanAktif, panelMentorBuka]);
 
-  const pilihTemuan = (t: TemuanLab) => {
+  /** Pindah ke berkas & baris temuan. `fokus: false` (tombol panah) hanya menggulir tanpa mengambil fokus keyboard. */
+  const pilihTemuan = (t: TemuanLab, fokus = true) => {
+    setTemuanAktifId(t.id);
+    setPanelMentorBuka(true);
     if (t.berkas === "blok" || t.baris === null) return;
     if (mode === "web" && (t.berkas === "html" || t.berkas === "css" || t.berkas === "js")) {
       setBerkas(t.berkas);
     }
     seqFokusRef.current += 1;
-    setFokusBaris({ berkas: t.berkas, baris: t.baris, seq: seqFokusRef.current });
+    setFokusBaris({ berkas: t.berkas, baris: t.baris, seq: seqFokusRef.current, fokus });
   };
+
+  /** Lencana "Cek" di baris: buka petunjuk temuan itu, atau tutup panel bila temuan itu sedang terbuka. */
+  const klikLencanaCek = (id: string) => {
+    if (panelMentorBuka && id === idTemuanAktif) {
+      setPanelMentorBuka(false);
+      return;
+    }
+    setTemuanAktifId(id);
+    setPanelMentorBuka(true);
+  };
+
+  // Panel melayang (desktop) disejajarkan dengan lencana "Cek" temuan aktif dan ikut bergeser saat editor digulir.
+  // Posisi ditulis langsung ke style agar tidak memicu render ulang di setiap gulir.
+  useEffect(() => {
+    const kolom = kolomEditorRef.current;
+    if (!desktop || !panelMentorBuka || !kolom) return;
+    let bingkai = 0;
+    const atur = () => {
+      bingkai = 0;
+      const panel = panelMelayangRef.current;
+      if (!panel) return;
+      const lencana = idTemuanAktif
+        ? kolom.querySelector<HTMLElement>(`[data-bitcat-cek="${CSS.escape(idTemuanAktif)}"]`)
+        : null;
+      const kotakKolom = kolom.getBoundingClientRect();
+      let atas = ATAS_PANEL_BAWAAN;
+      if (lencana) {
+        const kotak = lencana.getBoundingClientRect();
+        atas = Math.round(kotak.top - kotakKolom.top - 12);
+      }
+      const batasBawah = Math.max(12, kotakKolom.height - 160);
+      panel.style.top = `${Math.min(Math.max(12, atas), batasBawah)}px`;
+    };
+    const jadwal = () => {
+      if (!bingkai) bingkai = requestAnimationFrame(atur);
+    };
+    atur();
+    // CodeMirror memasang lencana setelah efek editor berjalan; ukur ulang di bingkai berikutnya.
+    jadwal();
+    kolom.addEventListener("scroll", jadwal, { capture: true, passive: true });
+    window.addEventListener("resize", jadwal);
+    return () => {
+      kolom.removeEventListener("scroll", jadwal, { capture: true });
+      window.removeEventListener("resize", jadwal);
+      if (bingkai) cancelAnimationFrame(bingkai);
+    };
+  }, [desktop, panelMentorBuka, idTemuanAktif, berkas, mode, hasilMentor, fokusBaris]);
 
   // Ctrl/Cmd + Enter juga berlaku di papan blok (editor kode sudah menanganinya sendiri).
   const pintasanBlok = (e: KeyboardEventReact) => {
@@ -501,6 +576,28 @@ function IsiKodieLab() {
       : mode === "turtle"
         ? "Hasil print() dan pesan galat muncul di sini."
         : "Klik Jalankan untuk melihat hasil print() di sini.";
+
+  const panelBitCat = (tampilan: "melayang" | "lembar") => (
+    <PanelBitCat
+      tampilan={tampilan}
+      hasil={hasilMentor}
+      memuat={memuatMentor}
+      galat={galatMentor}
+      tujuan={tujuanMentor}
+      temuanAktifId={idTemuanAktif}
+      onUbahTujuan={setTujuanMentor}
+      onPeriksa={() => void periksaKodeDenganBitCat(1)}
+      onMintaLevel2={() => void periksaKodeDenganBitCat(2)}
+      onPerbaikiTemuan={(t) => {
+        pilihTemuan(t);
+        // Di ponsel lembar menutupi editor saat papan ketik muncul; lencana "Cek" di baris membukanya lagi.
+        if (!desktop) setPanelMentorBuka(false);
+      }}
+      onGantiTemuan={(t) => pilihTemuan(t, false)}
+      onJalankan={jalankan}
+      onTutup={() => setPanelMentorBuka(false)}
+    />
+  );
 
   return (
     <div className="lab flex flex-col gap-4">
@@ -561,8 +658,9 @@ function IsiKodieLab() {
             <AvatarBitCat ukuran="kecil" />
             <span>Periksa kode</span>
             {hasilMentor && hasilMentor.temuan.length > 0 ? (
-              <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-cta px-2 py-0.5 text-sm font-bold text-cta-foreground">
+              <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-danger px-2 py-0.5 text-sm font-bold text-danger-foreground">
                 {hasilMentor.temuan.length}
+                <span className="sr-only"> temuan</span>
               </span>
             ) : null}
           </button>
@@ -632,7 +730,8 @@ function IsiKodieLab() {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* Editor */}
+        {/* Editor. Pembungkus `relative z-20` menjadi jangkar panel Bit-Cat melayang: di atas kolom hasil, di bawah header (z-30). */}
+        <div ref={kolomEditorRef} className="relative z-20">
         <section
           aria-label={mode === "blok" ? "Papan blok" : "Editor kode"}
           onKeyDownCapture={mode === "blok" ? pintasanBlok : undefined}
@@ -650,6 +749,8 @@ function IsiKodieLab() {
                     onClick={() => {
                       setBerkas(b);
                       setFokusBaris(null);
+                      const pertama = hasilMentor?.temuan.find((t) => t.berkas === b);
+                      if (pertama) setTemuanAktifId(pertama.id);
                     }}
                     className={cx(
                       "min-h-[40px] rounded-t-[10px] px-3 font-mono text-sm font-bold transition-colors",
@@ -697,6 +798,7 @@ function IsiKodieLab() {
                 fokusBaris={fokusBaris}
                 onUbah={(v) => ubahKode(bahasaAktif, v)}
                 onJalankan={jalankan}
+                onKlikPenanda={klikLencanaCek}
               />
             )}
 
@@ -733,6 +835,13 @@ function IsiKodieLab() {
           </div>
         </section>
 
+        {panelMentorBuka && desktop ? (
+          <div ref={panelMelayangRef} className="absolute left-full z-10 ml-3 w-[380px] max-w-[44vw]" style={{ top: ATAS_PANEL_BAWAAN }}>
+            {panelBitCat("melayang")}
+          </div>
+        ) : null}
+        </div>
+
         {/* Hasil */}
         {mode === "web" ? (
           <div className="flex h-[520px] flex-col gap-4 lg:h-[600px]">
@@ -768,18 +877,10 @@ function IsiKodieLab() {
           </div>
         )}
       </div>
-      {panelMentorBuka ? (
-        <PanelBitCat
-          hasil={hasilMentor}
-          memuat={memuatMentor}
-          galat={galatMentor}
-          tujuan={tujuanMentor}
-          onUbahTujuan={setTujuanMentor}
-          onPeriksa={() => void periksaKodeDenganBitCat(1)}
-          onMintaLevel2={() => void periksaKodeDenganBitCat(2)}
-          onPilihTemuan={pilihTemuan}
-          onTutup={() => setPanelMentorBuka(false)}
-        />
+      {panelMentorBuka && !desktop ? (
+        <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-h-[60svh] max-w-[420px] flex-col">
+          {panelBitCat("lembar")}
+        </div>
       ) : null}
       <p className="text-sm text-text-muted">
         Kode disimpan otomatis di browser ini saja. Blok berjalan langsung di browser, kode web berjalan di bingkai terisolasi, dan

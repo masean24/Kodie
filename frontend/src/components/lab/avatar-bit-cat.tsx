@@ -6,9 +6,12 @@ import { cx } from "@/lib/cx";
  */
 export function AvatarBitCat({
   ukuran = "sedang",
+  bentuk = "bulat",
   className,
 }: {
   ukuran?: "kecil" | "sedang";
+  /** `taktil`: kotak lime bergaris ink (panel Bit-Cat gaya taktil). */
+  bentuk?: "bulat" | "taktil";
   className?: string;
 }) {
   const dimensi = ukuran === "kecil" ? "size-8 p-1" : "size-12 p-1.5";
@@ -17,7 +20,8 @@ export function AvatarBitCat({
       aria-hidden="true"
       className={cx(
         dimensi,
-        "grid shrink-0 place-items-center rounded-full border border-sky-soft bg-ice",
+        "grid shrink-0 place-items-center",
+        bentuk === "taktil" ? "rounded-lg border-2 border-ink bg-lime" : "rounded-full border border-sky-soft bg-ice",
         className,
       )}
     >

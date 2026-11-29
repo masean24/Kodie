@@ -584,6 +584,118 @@ h4 {
   box-shadow: inset 3px 0 0 var(--k-primary);
 }
 
+/*
+ * Lencana "Cek" di ujung baris temuan (widget CodeMirror). Di dalam baris kode, jadi tingginya mengikuti baris;
+ * akses utama tetap tombol di panel Bit-Cat.
+ */
+.cm-lab-cek {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--k-danger) 45%, transparent);
+  border-radius: 6px;
+  background-color: var(--k-danger-subtle);
+  color: var(--k-danger);
+  font-family: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.cm-lab-cek::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+.cm-lab-cek[data-tingkat="warn"] {
+  border-color: color-mix(in srgb, var(--k-warning) 45%, transparent);
+  background-color: var(--k-warning-subtle);
+  color: var(--k-warning);
+}
+.cm-lab-cek[data-tingkat="hint"] {
+  border-color: color-mix(in srgb, var(--k-primary) 45%, transparent);
+  background-color: var(--k-primary-subtle);
+  color: var(--k-primary-di-subtle);
+}
+.cm-lab-cek[data-aktif] {
+  outline: 2px solid var(--k-lime);
+  outline-offset: 1px;
+}
+.cm-lab-cek:focus-visible {
+  outline: 3px solid var(--k-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * Bit-Cat Mentor gaya taktil (opsi A "Tactile Kodie"): garis tegas 2px dan bayangan solid bergeser.
+ * Terang: garis & bayangan ink. Gelap: garis lime, bayangan royal.
+ */
+.bitcat-taktil {
+  border: 2px solid var(--k-ink);
+  border-radius: 16px;
+  background-color: var(--k-surface);
+  box-shadow: 5px 5px 0 var(--k-ink);
+}
+:root[data-theme="dark"] .bitcat-taktil {
+  border-color: var(--k-lime);
+  background-color: var(--k-surface-raised);
+  box-shadow: 5px 5px 0 var(--k-royal);
+}
+/* Tombol tekan fisik: bayangan hilang & tombol turun 2px saat ditekan. */
+.tombol-taktil {
+  border: 2px solid var(--k-ink);
+  box-shadow: 2px 2px 0 var(--k-ink);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.tombol-taktil:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--k-ink);
+}
+:root[data-theme="dark"] .tombol-taktil {
+  border-color: var(--k-obsidian);
+  box-shadow: 2px 2px 0 var(--k-obsidian);
+}
+@keyframes bitcat-muncul {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, 4px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bitcat-naik {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bitcat-muncul {
+  animation: bitcat-muncul 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bitcat-naik {
+  animation: bitcat-naik 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bitcat-muncul,
+  .bitcat-naik {
+    animation: none;
+  }
+  .tombol-taktil {
+    transition: none;
+  }
+}
+
 /* Hero mengisi layar pertama: tinggi viewport dikurangi header 72px. */
 .hero-layar {
   min-height: calc(100svh - 72px);
