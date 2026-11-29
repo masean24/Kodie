@@ -1373,6 +1373,8 @@ export function WidgetKiko({
         hidden={sembunyiPemicu}
         className={cx(
           "origin-bottom-right shrink-0 cursor-pointer rounded-full border-[2.5px] border-lime bg-white p-1.5 shadow-mengambang transition-[scale,opacity,transform] sm:p-2 motion-reduce:transition-none",
+          // Beranda ponsel: Kiko dibuka dari bar aksi bawah (BarAksiBeranda), maskot melayang tidak ditampilkan.
+          pathname === "/" && !(terbuka && !menutup) && "max-md:hidden",
           // `scale` Tailwind v4 adalah properti CSS `scale` (bukan `transform`), jadi wajib ikut di daftar transisi.
           // Mengecil cepat dan halus; membesar sedikit lebih lama dengan pantulan pegas agar tidak terasa melompat.
           menciut && !terbuka

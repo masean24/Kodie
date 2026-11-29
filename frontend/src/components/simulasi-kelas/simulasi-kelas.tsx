@@ -237,11 +237,16 @@ function TombolIkon({
  * art digabung per warna (±20 elemen SVG per kamera), dan semua timer serta animasi CSS berhenti saat simulasi
  * di luar layar. Komponen ini dimuat malas oleh `SimulasiKelasMalas`.
  */
-export default function SimulasiKelas() {
+/**
+ * `paksaDesktop`: tata letak desktop dipakai walau layar sempit. Dipakai pratinjau 16:9 di ponsel, yang merender
+ * simulasi pada lebar tetap lalu memperkecilnya (breakpoint di sini memakai container query `@4xl`, bukan lebar layar).
+ */
+export default function SimulasiKelas({ paksaDesktop = false }: { paksaDesktop?: boolean }) {
   const akar = useRef<HTMLDivElement>(null);
   const [aktif, setAktif] = useState(false);
   // Panel samping dirender sekali saja: di samping kamera (desktop) atau menutupi presentasi (ponsel).
-  const desktop = useSyncExternalStore(langgananLebar, () => window.matchMedia(MQ_DESKTOP).matches, () => true);
+  const layarDesktop = useSyncExternalStore(langgananLebar, () => window.matchMedia(MQ_DESKTOP).matches, () => true);
+  const desktop = paksaDesktop || layarDesktop;
   const instan = useMemo(() => kurangiGerak(), []);
 
   const [idxMateri, setIdxMateri] = useState(0);
@@ -585,7 +590,7 @@ export default function SimulasiKelas() {
   );
 
   const tiles = [
-    <Tile key="kiko" nama={KIKO} bicara={pembicara === "kiko"} gelembung={gelembung.kiko} className="col-span-3 lg:col-span-2">
+    <Tile key="kiko" nama={KIKO} bicara={pembicara === "kiko"} gelembung={gelembung.kiko} className="col-span-3 @4xl:col-span-2">
       <KameraKikoPiksel
         bicara={pembicara === "kiko"}
         mood={pembicara && pembicara !== "kiko" ? "penasaran" : kikoSenang ? "senang" : "senyum"}
@@ -614,9 +619,9 @@ export default function SimulasiKelas() {
       aria-label="Simulasi kelas live Kodie"
       className={cx("relative overflow-hidden rounded-[24px] bg-[#202124] text-white shadow-2xl", !aktif && "sk-jeda")}
     >
-      <div className="flex flex-col gap-3 p-3 lg:h-[620px] lg:flex-row">
+      <div className="flex flex-col gap-3 p-3 @4xl:h-[var(--sk-tinggi,620px)] @4xl:flex-row">
         {/* Layar presentasi */}
-        <div className="relative flex min-h-[460px] min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] border border-white/10 bg-[#1c1d20] lg:min-h-0">
+        <div className="relative flex min-h-[460px] min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] border border-white/10 bg-[#1c1d20] @4xl:min-h-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
             <p className="flex min-w-0 items-center gap-2 text-[13px]">
               <span className="grid size-6 shrink-0 place-items-center rounded-md bg-[#1a73e8]">
@@ -645,7 +650,7 @@ export default function SimulasiKelas() {
             </div>
           </div>
 
-          <div className="relative flex min-h-0 flex-1 items-start justify-center p-3 pb-24 sm:p-5 sm:pb-24">
+          <div className="relative flex min-h-0 flex-1 items-start justify-center p-3 pb-24 @2xl:p-5 @2xl:pb-24">
             {/* Layar yang dibagikan: tampilan Kodie Lab */}
             <div className="lab flex w-full max-w-[820px] flex-col gap-3 rounded-[12px] bg-bg p-3 text-text shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -655,7 +660,7 @@ export default function SimulasiKelas() {
                       key={m.label}
                       className={cx(
                         "items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold",
-                        m.aktif ? "flex bg-primary text-primary-foreground" : "hidden text-text-muted md:flex",
+                        m.aktif ? "flex bg-primary text-primary-foreground" : "hidden text-text-muted @3xl:flex",
                       )}
                     >
                       <m.ikon aria-hidden className="size-3.5" />
@@ -676,15 +681,15 @@ export default function SimulasiKelas() {
 
               <div className="min-w-0">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-primary">{materi.modul}</p>
-                <p className="truncate font-display text-sm font-semibold sm:text-base">{materi.judul}</p>
+                <p className="truncate font-display text-sm font-semibold @2xl:text-base">{materi.judul}</p>
               </div>
 
-              <div className="grid gap-3 md:grid-cols-[3fr_2fr]">
+              <div className="grid gap-3 @3xl:grid-cols-[3fr_2fr]">
                 <section aria-label="Editor kode" className="flex min-h-[150px] flex-col overflow-hidden rounded-card-sm border border-border bg-surface">
                   <div className="flex items-center border-b border-border bg-surface-sunken px-2 pt-1.5">
                     <span className="rounded-t-[8px] bg-surface px-3 py-1.5 font-mono text-xs font-bold text-primary">{materi.berkas}</span>
                   </div>
-                  <pre className="overflow-hidden p-3 font-mono text-[12px] leading-6 sm:text-[13px]">
+                  <pre className="overflow-hidden p-3 font-mono text-[12px] leading-6 @2xl:text-[13px]">
                     {barisKetik.map(({ baris }, i) => (
                       <div key={i} className={cx("flex rounded", i === barisAktif && fase === "ketik" && "bg-[var(--lab-sel)]")}>
                         <span aria-hidden className="w-6 shrink-0 select-none pr-2 text-right text-text-muted">
@@ -708,7 +713,7 @@ export default function SimulasiKelas() {
                   <div className="border-b border-border bg-surface-sunken px-3 py-2">
                     <span className="text-xs font-bold">Keluaran</span>
                   </div>
-                  <div className="p-3 font-mono text-[12px] leading-6 sm:text-[13px]">
+                  <div className="p-3 font-mono text-[12px] leading-6 @2xl:text-[13px]">
                     {fase === "selesai" ? (
                       materi.keluaran.map((k, i) => (
                         <p key={`${idxMateri}-${i}`} className="sk-muncul" style={{ animationDelay: `${i * 90}ms` }}>
@@ -731,7 +736,7 @@ export default function SimulasiKelas() {
                 <span className="grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style={{ backgroundColor: teks.warna }}>
                   {teks.nama.charAt(0)}
                 </span>
-                <div className="min-w-0 text-[13px] leading-snug sm:text-sm">
+                <div className="min-w-0 text-[13px] leading-snug @2xl:text-sm">
                   <p className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-[#8ab4f8]">{teks.nama}</span>
                     <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-[#bdc1c6]">{teks.label}</span>
@@ -756,12 +761,12 @@ export default function SimulasiKelas() {
         </div>
 
         {/* Kamera peserta atau panel samping (desktop) */}
-        <aside aria-label="Peserta" className="lg:w-[400px] lg:shrink-0">
+        <aside aria-label="Peserta" className="@4xl:w-[400px] @4xl:shrink-0">
           {laci && desktop ? <div className="h-full">{isiLaci}</div> : null}
           <div
             className={cx(
-              "grid grid-cols-3 gap-2 max-lg:auto-rows-[120px] lg:h-full lg:grid-cols-2 lg:grid-rows-[1.25fr_1fr_1fr_1fr]",
-              laci && "lg:hidden",
+              "grid grid-cols-3 gap-2 @max-4xl:auto-rows-[120px] @4xl:h-full @4xl:grid-cols-2 @4xl:grid-rows-[1.25fr_1fr_1fr_1fr]",
+              laci && "@4xl:hidden",
             )}
           >
             {tiles}
@@ -771,7 +776,7 @@ export default function SimulasiKelas() {
 
       {/* Bilah kontrol ala Meet */}
       <div className="flex items-center justify-between gap-3 px-4 pb-4 pt-1">
-        <p className="hidden min-w-0 items-center gap-3 text-sm lg:flex">
+        <p className="hidden min-w-0 items-center gap-3 text-sm @4xl:flex">
           <span className="font-medium tabular-nums">{jam}</span>
           <span aria-hidden className="h-4 w-px bg-white/30" />
           <span className="truncate font-medium">Kelas Python Kodie</span>
@@ -780,14 +785,14 @@ export default function SimulasiKelas() {
           </span>
         </p>
 
-        <div className="flex flex-1 flex-wrap items-center justify-center gap-1.5 sm:gap-3 lg:flex-none">
+        <div className="flex flex-1 flex-wrap items-center justify-center gap-1.5 @2xl:gap-3 @4xl:flex-none">
           <TombolBulat label={mic ? "Matikan mikrofon" : "Nyalakan mikrofon"} nada={mic ? "biasa" : "mati"} aria-pressed={mic} onClick={() => setMic((v) => !v)}>
             {mic ? <Mic aria-hidden className="size-5" /> : <MicOff aria-hidden className="size-5" />}
           </TombolBulat>
           <TombolBulat label={kamera ? "Matikan kamera" : "Nyalakan kamera"} nada={kamera ? "biasa" : "mati"} aria-pressed={kamera} onClick={() => setKamera((v) => !v)}>
             {kamera ? <Video aria-hidden className="size-5" /> : <VideoOff aria-hidden className="size-5" />}
           </TombolBulat>
-          <TombolBulat label={cc ? "Matikan teks otomatis" : "Aktifkan teks otomatis"} nada={cc ? "nyala" : "biasa"} aria-pressed={cc} onClick={() => setCc((v) => !v)} className="max-sm:hidden">
+          <TombolBulat label={cc ? "Matikan teks otomatis" : "Aktifkan teks otomatis"} nada={cc ? "nyala" : "biasa"} aria-pressed={cc} onClick={() => setCc((v) => !v)} className="@max-2xl:hidden">
             <Captions aria-hidden className="size-5" />
           </TombolBulat>
           <div className="relative">
@@ -816,7 +821,7 @@ export default function SimulasiKelas() {
           <TombolBulat label={tanganKamu ? "Turunkan tangan" : "Angkat tangan"} nada={tanganKamu ? "nyala" : "biasa"} aria-pressed={tanganKamu} onClick={angkatTangan}>
             <Hand aria-hidden className="size-5" />
           </TombolBulat>
-          <TombolBulat label={laci === "obrolan" ? "Tutup obrolan" : "Buka obrolan"} nada={laci === "obrolan" ? "nyala" : "biasa"} aria-pressed={laci === "obrolan"} onClick={() => bukaLaci("obrolan")} className="lg:hidden">
+          <TombolBulat label={laci === "obrolan" ? "Tutup obrolan" : "Buka obrolan"} nada={laci === "obrolan" ? "nyala" : "biasa"} aria-pressed={laci === "obrolan"} onClick={() => bukaLaci("obrolan")} className="@4xl:hidden">
             <MessageSquareText aria-hidden className="size-5" />
           </TombolBulat>
           <button
@@ -824,13 +829,13 @@ export default function SimulasiKelas() {
             aria-label="Keluar dari kelas"
             title="Keluar dari kelas"
             onClick={keluarKelas}
-            className="grid h-11 w-14 place-items-center rounded-full bg-[#ea4335] sm:w-16 text-white hover:bg-[#d93025]"
+            className="grid h-11 w-14 place-items-center rounded-full bg-[#ea4335] @2xl:w-16 text-white hover:bg-[#d93025]"
           >
             <Phone aria-hidden className="size-5 rotate-[135deg]" />
           </button>
         </div>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-1 @4xl:flex">
           <TombolIkon label="Detail kelas" aktif={laci === "info"} onClick={() => bukaLaci("info")}>
             <Info aria-hidden className="size-5" />
           </TombolIkon>

@@ -281,9 +281,27 @@ export function CaraKerjaPinned() {
           garis acuan: tengah kartu pertama ≥ (tinggi layar − 7rem) / 2 dari atas kolom. Ruang bawah membuat panel kiri
           tetap menempel sampai langkah terakhir selesai dibaca.
         */}
+        {/* Ponsel: timeline statis ringkas (nomor, judul, keterangan) sesuai rancangan mobile. */}
+        <ol className="relative flex flex-col md:hidden">
+          {LANGKAH.map((l, i) => (
+            <li key={l.judul} className="relative grid grid-cols-[2.25rem_1fr] gap-3 pb-4 last:pb-0">
+              {i < LANGKAH.length - 1 ? (
+                <span aria-hidden className="absolute bottom-0 left-[1.125rem] top-9 w-0.5 -translate-x-1/2 bg-border" />
+              ) : null}
+              <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-primary font-mono-kodie text-sm font-bold text-white">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0 pt-0.5">
+                <h3 className="text-base font-bold leading-snug">{l.judul}</h3>
+                <p className="mt-0.5 text-sm text-text-muted">{l.ket}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
         <ol
           ref={daftar}
-          className="relative flex flex-col gap-[24vh] pl-10 sm:pl-12 lg:gap-[34vh] lg:pb-[30vh] lg:pt-[max(2rem,calc(50vh-180px))]"
+          className="relative flex flex-col gap-3 max-md:hidden pl-10 sm:pl-12 md:gap-[24vh] lg:gap-[34vh] lg:pb-[30vh] lg:pt-[max(2rem,calc(50vh-180px))]"
         >
           <span aria-hidden className="absolute bottom-0 left-3 top-0 w-1 -translate-x-1/2 rounded-full bg-border sm:left-4 lg:bottom-[30vh]" />
           <span
@@ -325,7 +343,7 @@ function KartuLangkah({ l, i, status }: { l: Langkah; i: number; status: Status 
       />
       <div
         className={cx(
-          "relative overflow-hidden rounded-3xl border p-6 transition-[background-color,border-color,box-shadow,opacity,translate] duration-500 ease-out motion-reduce:transition-none sm:p-8 lg:min-h-[320px] lg:p-10",
+          "relative overflow-hidden rounded-2xl border p-4 transition-[background-color,border-color,box-shadow,opacity,translate] duration-500 ease-out motion-reduce:transition-none md:rounded-3xl md:p-8 lg:min-h-[320px] lg:p-10",
           tampil ? "border-border bg-surface" : "border-transparent bg-transparent shadow-none",
           aktif && "lg:translate-x-2",
           status === "berikutnya" && "opacity-55",
@@ -344,18 +362,18 @@ function KartuLangkah({ l, i, status }: { l: Langkah; i: number; status: Status 
         <span
           aria-hidden
           className={cx(
-            "relative grid size-12 place-items-center rounded-2xl shadow-kartu transition-transform duration-500 lg:size-14",
+            "relative grid size-9 place-items-center rounded-xl shadow-kartu transition-transform duration-500 md:size-12 md:rounded-2xl lg:size-14",
             ubin,
             aktif && "-rotate-6",
           )}
         >
-          <l.ikon className="size-6 lg:size-7" />
+          <l.ikon className="size-5 md:size-6 lg:size-7" />
         </span>
-        <span className="relative mt-5 inline-flex rounded-full border border-border bg-surface-sunken px-3 py-1 text-sm font-semibold text-text-muted">
+        <span className="relative mt-3 inline-flex rounded-full border border-border bg-surface-sunken px-3 py-1 text-sm font-semibold text-text-muted md:mt-5">
           {l.ket}
         </span>
-        <h3 className="relative mt-3 text-xl leading-snug font-bold sm:text-2xl lg:text-28 lg:leading-9">{l.judul}</h3>
-        <p className="relative mt-2 max-w-[34rem] text-base leading-7 text-text-muted lg:text-lg lg:leading-8">
+        <h3 className="relative mt-2 text-base leading-snug font-bold md:mt-3 md:text-2xl lg:text-28 lg:leading-9">{l.judul}</h3>
+        <p className="relative mt-2 max-w-[34rem] text-base leading-7 text-text-muted max-md:hidden lg:text-lg lg:leading-8">
           {l.penjelasan}
         </p>
       </div>

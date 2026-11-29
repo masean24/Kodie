@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { BookOpen, Globe, GraduationCap, MousePointer2, Puzzle, type LucideIcon } from "lucide-react";
 import type { Program } from "@/types/database";
 import { labelJenjang, warnaProgram } from "@/components/kategori";
 import { TombolTautan } from "@/components/ui/tombol";
@@ -18,6 +20,34 @@ const TOMBOL_PROGRAM: Record<string, { tombol: string; panah: string }> = {
   "coding-dasar": { tombol: "bg-ink text-white hover:bg-ink-soft", panah: "bg-royal-bright text-white" },
   "simulasi-jurusan-it": { tombol: "bg-royal text-white hover:bg-royal-hover", panah: "bg-lime text-ink" },
 };
+
+const IKON_PROGRAM: Record<string, LucideIcon> = {
+  "kenal-komputer": MousePointer2,
+  "coding-dasar": Puzzle,
+  "kelas-reguler-teknologi": Globe,
+  "simulasi-jurusan-it": GraduationCap,
+};
+
+/**
+ * Kartu program ringkas untuk grid 2×2 di beranda versi ponsel: satu warna aksen (biru) untuk semua program,
+ * berisi ikon, nama, jenjang, dan harga paket. Seluruh kartu adalah tautan ke halaman program.
+ */
+export function KartuProgramRingkas({ p }: { p: Program }) {
+  const Ikon = IKON_PROGRAM[p.slug] ?? BookOpen;
+  return (
+    <Link
+      href={`/program/${p.slug}`}
+      className="flex h-full w-full min-w-0 flex-col gap-1 rounded-card-sm border border-border bg-surface p-3.5 shadow-kartu transition-colors hover:border-primary"
+    >
+      <span aria-hidden className="mb-1.5 grid size-9 place-items-center rounded-xl bg-primary-subtle text-primary">
+        <Ikon className="size-5" />
+      </span>
+      <h3 className="text-base font-bold leading-snug [overflow-wrap:anywhere]">{p.nama}</h3>
+      <p className="text-sm text-text-muted">{labelJenjang(p.jenjang, p.kelas_min, p.kelas_maks)}</p>
+      <p className="mt-auto pt-1.5 font-display text-sm font-bold text-primary">{formatRupiah(p.harga_paket)}</p>
+    </Link>
+  );
+}
 
 export function KartuProgram({ p, judulTag = "h3" }: { p: Program; judulTag?: "h2" | "h3" }) {
   const w = warnaProgram(p.slug);

@@ -1,6 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
-import { ArrowRight, Compass, FileText, Gift, Globe, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  ChartLine,
+  Code2,
+  Compass,
+  Cpu,
+  FileText,
+  Gift,
+  Globe,
+  ShieldCheck,
+  Users,
+  Wifi,
+  type LucideIcon,
+} from "lucide-react";
 import { cx } from "@/lib/cx";
 import { fiturLanjutan } from "@/lib/api/sumber";
 import { ambilDaftarProgram } from "@/lib/api/program";
@@ -8,11 +21,12 @@ import { ambilDaftarPengajarPublik } from "@/lib/api/pengajar";
 import { Kerangka, Kontainer, StateKosong, StatusMemuat, Sorotan } from "@/components/ui/dasar";
 import { TombolTautan } from "@/components/ui/tombol";
 import { ObjekBidang } from "@/components/kategori";
-import { KartuProgram } from "@/components/program/kartu-program";
+import { KartuProgram, KartuProgramRingkas } from "@/components/program/kartu-program";
 import { KartuPengajar } from "@/components/pengajar/kartu-pengajar";
 import { AngkatHover, Muncul } from "@/components/ui/gerak";
 import { KataHero, RevealHero, jumlahKata } from "@/components/situs/reveal-hero";
 import { CaraKerjaPinned } from "@/components/situs/cara-kerja-pinned";
+import { BarAksiBeranda } from "@/components/situs/bar-aksi-beranda";
 import { SimulasiKelasMalas } from "@/components/simulasi-kelas/simulasi-kelas-malas";
 
 /** Deskripsi beranda memakai deskripsi bawaan di root layout; di sini cukup URL kanonik. */
@@ -43,6 +57,7 @@ export default function Beranda() {
       <CaraKerjaPinned />
       <Pengajar />
       <AjakanTes />
+      <BarAksiBeranda trial={fiturLanjutan} />
     </>
   );
 }
@@ -129,22 +144,22 @@ function MengapaKodie() {
         </Muncul>
 
         {/* Baris masalah → solusi (bukan deretan kartu ikon), supaya tidak mengulang pola section Keunggulan. */}
-        <ul className="mt-12 flex flex-col gap-4">
+        <ul className="mt-8 flex flex-col gap-3 md:mt-12 md:gap-4">
           {MASALAH_KODIE.map((m, i) => (
             <Muncul as="li" key={m.judul} tunda={i * 0.08}>
-              <article className="grid gap-5 rounded-card border border-border bg-surface p-6 shadow-kartu md:grid-cols-[minmax(0,1fr)_auto_minmax(0,22rem)] md:items-center md:gap-8 md:p-8">
+              <article className="grid gap-3 rounded-card border border-border bg-surface p-4 shadow-kartu md:grid-cols-[minmax(0,1fr)_auto_minmax(0,22rem)] md:items-center md:gap-8 md:p-8">
                 <div>
                   <p className="flex items-center gap-2 text-sm font-bold text-primary">
                     <m.ikon aria-hidden className="size-5" />
                     {m.kategori}
                   </p>
-                  <h3 className="mt-2 text-xl font-bold leading-snug">{m.judul}</h3>
-                  <p className="mt-2 leading-relaxed text-text-muted">{m.masalah}</p>
+                  <h3 className="mt-1.5 text-base font-bold leading-snug md:mt-2 md:text-xl">{m.judul}</h3>
+                  <p className="mt-2 leading-relaxed text-text-muted max-md:hidden">{m.masalah}</p>
                 </div>
                 <ArrowRight aria-hidden className="hidden size-6 text-text-muted md:block" />
-                <div className="rounded-card-sm bg-primary-subtle p-5">
+                <div className="rounded-card-sm bg-primary-subtle p-3 md:p-5">
                   <p className="text-sm font-bold text-primary">Solusi Kodie</p>
-                  <p className="mt-1 text-lg font-bold leading-snug text-text">{m.solusi}</p>
+                  <p className="mt-1 text-base font-bold leading-snug text-text md:text-lg">{m.solusi}</p>
                 </div>
               </article>
             </Muncul>
@@ -153,37 +168,37 @@ function MengapaKodie() {
 
         <div className="mt-5 grid grid-cols-1 gap-5 md:mt-6 md:grid-cols-2 md:gap-6">
           <Muncul tunda={0.12} className="flex">
-            <article className="blok-merek on-block flex w-full flex-col rounded-card border border-blue/25 p-6 shadow-kartu md:p-8">
+            <article className="blok-merek on-block flex w-full flex-col rounded-card border border-blue/25 p-5 shadow-kartu md:p-8">
               <div className="flex items-center gap-3">
                 <span className="rounded-full bg-lime px-3.5 py-1 font-display text-sm font-extrabold text-ink">
                   SDG 4 · Pendidikan Berkualitas
                 </span>
               </div>
-              <h3 className="mt-5 text-2xl font-extrabold leading-snug text-white">Akses coding merata SD–SMA</h3>
-              <p className="mt-2.5 flex-1 leading-relaxed text-ice">
+              <h3 className="mt-4 text-xl font-extrabold leading-snug text-white md:mt-5 md:text-2xl">Akses coding merata SD–SMA</h3>
+              <p className="mt-2.5 flex-1 leading-relaxed text-ice max-md:hidden">
                 Memperluas literasi digital ke seluruh Indonesia lewat kelas daring kelompok kecil, latihan langsung di browser, dan laporan
                 tiap sesi untuk orang tua.
               </p>
-              <p className="mt-6 border-t border-white/20 pt-4 text-sm font-bold text-lime">
+              <p className="mt-3 border-t border-white/20 pt-3 text-sm font-bold text-lime md:mt-6 md:pt-4">
                 Mulai Rp225rb/paket · Tes Minat &amp; Kodie Lab gratis
               </p>
             </article>
           </Muncul>
 
           <Muncul tunda={0.2} className="flex">
-            <article className="flex w-full flex-col rounded-card border border-lime-deep bg-gradient-to-br from-coding-dasar-strong to-coding-dasar-block-to p-6 text-ink shadow-kartu md:p-8">
+            <article className="flex w-full flex-col rounded-card border border-lime-deep bg-gradient-to-br from-coding-dasar-strong to-coding-dasar-block-to p-5 text-ink shadow-kartu md:p-8">
               <div className="flex items-center gap-3">
                 <span className="rounded-full bg-ink px-3.5 py-1 font-display text-sm font-extrabold text-lime">
                   SDG 8 · Pekerjaan Layak
                 </span>
               </div>
-              <h3 className="mt-5 text-2xl font-extrabold leading-snug text-ink">Karier &amp; ruang mengajar talenta IT</h3>
-              <p className="mt-2.5 flex-1 leading-relaxed text-ink-soft">
+              <h3 className="mt-4 text-xl font-extrabold leading-snug text-ink md:mt-5 md:text-2xl">Karier &amp; ruang mengajar talenta IT</h3>
+              <p className="mt-2.5 flex-1 leading-relaxed text-ink-soft max-md:hidden">
                 Membantu siswa menata arah karier teknologi sejak dini sekaligus membuka peluang kerja paruh waktu yang fleksibel bagi
                 mahasiswa dan talenta muda IT.
               </p>
-              <p className="mt-6 border-t border-ink/15 pt-4 text-sm font-bold text-ink">
-                Honor Rp50rb–Rp75rb/sesi · Teaching Playbook siap pakai
+              <p className="mt-3 border-t border-ink/15 pt-3 text-sm font-bold text-ink md:mt-6 md:pt-4">
+                Bagi hasil 30–40% · Teaching Playbook siap pakai
               </p>
             </article>
           </Muncul>
@@ -192,6 +207,13 @@ function MengapaKodie() {
     </section>
   );
 }
+
+const BIDANG_HERO: { nama: string; ikon: LucideIcon }[] = [
+  { nama: "Software", ikon: Code2 },
+  { nama: "Jaringan", ikon: Wifi },
+  { nama: "IoT", ikon: Cpu },
+  { nama: "AI & Data", ikon: ChartLine },
+];
 
 const TEKS_HERO =
   "Bantu anak mengasah logika, kreativitas, dan siap menghadapi masa depan digital lewat kelas daring interaktif yang seru dan terarah.";
@@ -231,32 +253,45 @@ function Pahlawan() {
             <p className="mt-6 max-w-xl text-base leading-7 text-ice md:text-lg md:leading-8">
               <KataHero teks={TEKS_HERO} />
             </p>
-            <div data-hero="aksi" className="hero-muncul mt-8 flex flex-wrap items-center gap-3.5">
-              <TombolTautan href="/tes-minat" varian="ajakan" ukuran="lg" panah className="shadow-mengambang">
+            {/* Ponsel: strip 4 bidang pengganti ilustrasi besar (yang hanya tampil di lg). */}
+            <ul data-hero="aksi" aria-label="Empat bidang IT" className="hero-muncul mt-6 grid grid-cols-4 gap-2 lg:hidden">
+              {BIDANG_HERO.map((b) => (
+                <li
+                  key={b.nama}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-white/10 px-1 py-2.5 text-center text-sm font-bold"
+                >
+                  <b.ikon aria-hidden className="size-5 text-highlight-on-block-bg" />
+                  {b.nama}
+                </li>
+              ))}
+            </ul>
+            <div data-hero="aksi" className="hero-muncul mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+              <TombolTautan href="/tes-minat" varian="ajakan" ukuran="lg" panah className="shadow-mengambang max-sm:w-full max-sm:justify-center">
                 Coba tes minat
               </TombolTautan>
-              <TombolTautan href="/kelas" varian="terang" ukuran="lg" className="shadow-kartu">
+              {/* Di ponsel disembunyikan supaya hero tidak ramai; katalog tetap terjangkau dari menu dan trial. */}
+              <TombolTautan href="/kelas" varian="terang" ukuran="lg" className="shadow-kartu max-sm:hidden">
                 Lihat jadwal kelas
               </TombolTautan>
             </div>
             {fiturLanjutan ? (
-              <div data-hero="aksi" className="hero-muncul mt-3.5">
+              <div data-hero="aksi" className="hero-muncul mt-3 sm:mt-3.5">
                 <TombolTautan
                   href="/kelas?trial=1"
                   varian="khusus"
                   ukuran="lg"
-                  className="border-2 border-cta bg-white/10 text-white hover:bg-white/20"
+                  className="border-2 border-cta bg-white/10 text-white hover:bg-white/20 max-sm:w-full max-sm:justify-center"
                 >
                   <Gift aria-hidden className="size-5 text-cta" />
                   Coba trial gratis Sesi 1
                 </TombolTautan>
               </div>
             ) : null}
-            <div data-hero="aksi" style={{ "--i": 1 } as CSSProperties} className="hero-muncul mt-6 flex flex-wrap items-center gap-2.5 text-sm">
-              <span className="font-bold text-ice">Tes minat:</span>
-              <ul aria-label="Tentang tes minat" className="flex flex-wrap items-center gap-2 font-bold">
+            <div data-hero="aksi" style={{ "--i": 1 } as CSSProperties} className="hero-muncul mt-5 flex items-center gap-2 text-sm sm:mt-6 sm:flex-wrap sm:gap-2.5">
+              <span className="shrink-0 font-bold text-ice">Tes minat:</span>
+              <ul aria-label="Tentang tes minat" className="flex items-center gap-1.5 font-bold sm:flex-wrap sm:gap-2">
                 {["Gratis", "12 soal", "Tanpa akun"].map((t) => (
-                  <li key={t} className="rounded-full border border-white/15 bg-white/15 px-3.5 py-1">
+                  <li key={t} className="whitespace-nowrap rounded-full border border-white/15 bg-white/15 px-2.5 py-1 sm:px-3.5">
                     {t}
                   </li>
                 ))}
@@ -334,11 +369,12 @@ function IlustrasiHero() {
   );
 }
 
-const KEUNGGULAN: { ikon: LucideIcon; label: string; judul: string; ket: string; warnaIkon: string; warnaLabel: string }[] = [
+const KEUNGGULAN: { ikon: LucideIcon; label: string; judul: string; ket: string; ketPendek: string; warnaIkon: string; warnaLabel: string }[] = [
   {
     ikon: Users,
     label: "Maks. 10–15 siswa",
     judul: "Fokus dan interaktif",
+    ketPendek: "Maks. 10 siswa SD dan 15 siswa SMP–SMA, jadi setiap anak sempat bertanya.",
     ket: "Maksimal 10 siswa untuk SD dan 15 siswa untuk SMP–SMA, jadi setiap anak sempat bertanya dan dibantu saat praktik.",
     warnaIkon: "bg-primary-subtle text-primary",
     warnaLabel: "bg-primary-subtle text-primary",
@@ -347,6 +383,7 @@ const KEUNGGULAN: { ikon: LucideIcon; label: string; judul: string; ket: string;
     ikon: ShieldCheck,
     label: "Dicek 3 tahap",
     judul: "Aman dan terverifikasi",
+    ketPendek: "Dicek lewat KTP atau KTM, SKCK, dan wawancara.",
     ket: "Setiap pengajar dicek lewat KTP atau KTM, SKCK, dan wawancara sebelum boleh membuka kelas.",
     warnaIkon: "bg-accent text-on-accent",
     warnaLabel: "bg-accent text-on-accent",
@@ -355,6 +392,7 @@ const KEUNGGULAN: { ikon: LucideIcon; label: string; judul: string; ket: string;
     ikon: FileText,
     label: "Setiap sesi",
     judul: "Laporan untuk orang tua",
+    ketPendek: "Ringkasan materi, kehadiran, dan karya anak tiap sesi.",
     ket: "Setelah kelas, orang tua menerima ringkasan materi, catatan kehadiran, catatan pengajar, dan tautan karya anak.",
     warnaIkon: "bg-neutral-subtle text-text",
     warnaLabel: "bg-neutral-subtle text-text",
@@ -382,7 +420,7 @@ function Nilai() {
         <Muncul className="mx-auto max-w-3xl text-center">
           <h2
             id="judul-nilai"
-            className="text-28 leading-[40px] font-extrabold tracking-tight sm:text-32 sm:leading-[48px] md:text-40 md:leading-[56px]"
+            className="text-[22px] leading-[36px] font-extrabold tracking-tight sm:text-32 sm:leading-[48px] md:text-40 md:leading-[56px]"
           >
             Di Kodie, kelasnya{" "}
             <span className="whitespace-nowrap">
@@ -401,18 +439,20 @@ function Nilai() {
           </p>
         </Muncul>
 
-        <ul className="mt-12 grid gap-5 md:grid-cols-3 md:gap-6">
+        {/* Ponsel: kartu geser ringkas (scroll-snap); md ke atas: grid 3 kolom. */}
+        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
           {KEUNGGULAN.map((k, i) => (
-            <Muncul as="li" key={k.judul} tunda={i * 0.08} className="flex">
-              <article className="flex w-full flex-col rounded-card border border-border bg-surface p-6 shadow-kartu transition-[border-color,box-shadow] duration-300 hover:border-primary hover:shadow-kartu-hover">
+            <Muncul as="li" key={k.judul} tunda={i * 0.08} className="flex w-[72%] shrink-0 snap-start md:w-auto">
+              <article className="flex w-full flex-col rounded-card border border-border bg-surface p-4 shadow-kartu transition-[border-color,box-shadow] duration-300 hover:border-primary hover:shadow-kartu-hover md:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <span aria-hidden className={cx("grid size-12 shrink-0 place-items-center rounded-2xl", k.warnaIkon)}>
-                    <k.ikon className="size-6" />
+                  <span aria-hidden className={cx("grid size-9 shrink-0 place-items-center rounded-xl md:size-12 md:rounded-2xl", k.warnaIkon)}>
+                    <k.ikon className="size-5 md:size-6" />
                   </span>
-                  <span className={cx("rounded-full px-3 py-1 text-sm font-bold", k.warnaLabel)}>{k.label}</span>
+                  <span className={cx("rounded-full px-3 py-1 text-sm font-bold max-md:hidden", k.warnaLabel)}>{k.label}</span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold leading-snug">{k.judul}</h3>
-                <p className="mt-2 leading-relaxed text-text-muted">{k.ket}</p>
+                <h3 className="mt-3 text-base font-bold leading-snug md:mt-5 md:text-xl">{k.judul}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-muted md:hidden">{k.ketPendek}</p>
+                <p className="mt-2 leading-relaxed text-text-muted max-md:hidden">{k.ket}</p>
               </article>
             </Muncul>
           ))}
@@ -470,7 +510,16 @@ async function DaftarProgram() {
   return (
     <>
       <JudulProgram jumlah={daftar.length} />
-      <div className={`mt-10 grid gap-6 md:grid-cols-2 ${daftar.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+      {/* Ponsel: grid 2×2 ringkas satu warna. md ke atas: kartu program penuh. */}
+      <ul className="mt-6 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2.5 md:hidden">
+        {daftar.map((p) => (
+          <li key={p.id} className="flex">
+            <KartuProgramRingkas p={p} />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-text-muted md:hidden">Harga per paket 4 sesi.</p>
+      <div className={`mt-10 grid gap-6 max-md:hidden md:grid-cols-2 ${daftar.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         {daftar.map((p, i) => (
           <Muncul key={p.id} tunda={i * 0.08} className="flex">
             <AngkatHover className="flex w-full">
@@ -487,7 +536,7 @@ function Pengajar() {
   return (
     <section aria-labelledby="judul-pengajar" className="py-16 md:py-24">
       <Kontainer>
-        <Muncul className="grid gap-8 rounded-[32px] bg-gradient-to-br from-coding-dasar-strong to-coding-dasar-block-to p-6 text-on-accent md:rounded-block md:p-12 lg:grid-cols-[1fr_2fr] lg:items-center">
+        <Muncul className="grid gap-5 rounded-[24px] bg-gradient-to-br from-coding-dasar-strong to-coding-dasar-block-to p-4 md:gap-8 text-on-accent md:rounded-block md:p-12 lg:grid-cols-[1fr_2fr] lg:items-center">
           <div>
             <h2
               id="judul-pengajar"
@@ -506,7 +555,8 @@ function Pengajar() {
               kelasPanah="bg-cta text-ink"
               className="mt-6 bg-ink py-3 text-left text-white shadow-mengambang hover:bg-ink/85"
             >
-              Ingin bergabung sebagai pengajar? Lihat posisi yang dibuka
+              <span className="md:hidden">Ingin jadi pengajar?</span>
+              <span className="max-md:hidden">Ingin bergabung sebagai pengajar? Lihat posisi yang dibuka</span>
             </TombolTautan>
           </div>
           <Suspense
@@ -532,9 +582,9 @@ async function DaftarPengajar() {
     return <p className="rounded-card-sm bg-surface p-6 text-text">Profil pengajar akan tampil setelah diverifikasi admin.</p>;
   }
   return (
-    <div className="grid gap-4 text-text md:grid-cols-2">
+    <div className="grid grid-cols-2 gap-2.5 text-text md:gap-4">
       {daftar.map((p) => (
-        <KartuPengajar key={p.id} p={p} />
+        <KartuPengajar key={p.id} p={p} ringkasPonsel />
       ))}
     </div>
   );
@@ -544,7 +594,7 @@ function AjakanTes() {
   return (
     <section aria-labelledby="judul-ajakan" className="pb-16 md:pb-24">
       <Kontainer>
-        <Muncul className="blok-merek on-block relative overflow-hidden rounded-[32px] px-6 py-14 text-center md:rounded-block md:py-20">
+        <Muncul className="blok-merek on-block relative overflow-hidden rounded-[24px] px-5 py-10 text-center md:px-6 md:rounded-block md:py-20">
           <ObjekBidang bidang="software" ukuran={96} miring={-10} className="absolute left-6 top-6 hidden lg:block" />
           <ObjekBidang bidang="iot" ukuran={88} miring={8} className="absolute bottom-8 left-[6%] hidden lg:block" />
           <ObjekBidang bidang="jaringan" ukuran={80} miring={10} className="absolute right-6 top-6 hidden lg:block" />
