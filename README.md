@@ -35,7 +35,7 @@ Karya ini dikembangkan untuk kompetisi **Software Development SEVENT X (Kategori
 | Kategori | Tautan |
 | --- | --- |
 | **Website Produksi (Live Demo)** | [https://kodie.xevora.me](https://kodie.xevora.me) |
-| **Video Demo (YouTube)** | *(Segera diperbarui menjelang pengumpulan karya)* |
+| **Video Demo (YouTube)** | [https://youtu.be/0zwR_tM6IeY](https://youtu.be/0zwR_tM6IeY) |
 | **Repository GitHub** | [https://github.com/masean24/Kodie](https://github.com/masean24/Kodie) |
 | **Dokumen Spesifikasi (PRD)** | [`docs/PRD.md`](docs/PRD.md) |
 | **Log Keputusan Arsitektur** | [`docs/KEPUTUSAN.md`](docs/KEPUTUSAN.md) |
