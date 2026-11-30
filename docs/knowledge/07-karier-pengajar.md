@@ -14,7 +14,7 @@ Kodie membuka kesempatan kerja paruh waktu yang fleksibel bagi **mahasiswa aktif
 
 ## Enam Posisi Pengajar yang Dibuka di `/karier`
 
-1. **Pengajar Coding Dasar** (`/karier/pengajar-coding-dasar`) — Bidang Software untuk siswa SD (kelas 3–6). Materi: Scratch, logika dan algoritma, *computational thinking*.
+1. **Pengajar Coding Dasar** (`/karier/pengajar-coding-dasar`) — Bidang Software untuk siswa SD (kelas 5–6). Materi: Scratch, logika dan algoritma, *computational thinking*.
 2. **Pengajar Python** (`/karier/pengajar-python`) — Bidang Software untuk SMP–SMA. Materi: Python dasar (variabel, perulangan, fungsi, list, dictionary), struktur data, proyek mini.
 3. **Pengajar Pengembangan Web** (`/karier/pengajar-web`) — Bidang Software untuk SMP–SMA. Materi: HTML, CSS, dan JavaScript dasar.
 4. **Pengajar Jaringan Komputer** (`/karier/pengajar-jaringan`) — Bidang Jaringan untuk SMP–SMA. Materi: dasar jaringan (OSI/TCP-IP), alamat IP dan subnet, simulasi Cisco Packet Tracer.

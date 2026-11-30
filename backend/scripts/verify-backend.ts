@@ -556,6 +556,37 @@ async function main() {
       'RPC hitung_tes_minat merekomendasikan Kenal Komputer untuk siswa TK',
     );
 
+    const { data: sd3Row, error: sd3InsErr } = await ortu2
+      .from('siswa')
+      .insert({
+        nama: 'Temp SD Kelas 3',
+        tanggal_lahir: '2017-05-05',
+        jenjang: 'SD',
+        kelas: 3,
+        orang_tua_id: ortu2Id,
+      })
+      .select('id')
+      .single();
+    if (sd3Row?.id) cleanupSiswaIds.push(sd3Row.id);
+    const { data: sd3Minat, error: sd3MinatErr } = await ortu2.rpc('hitung_tes_minat', {
+      p_jawaban: jawabanObj,
+      p_siswa_id: sd3Row!.id,
+    });
+    const sd3MinatObj = sd3Minat as {
+      id?: string;
+      tersimpan?: boolean;
+      rekomendasi_program?: string[];
+    } | null;
+    if (sd3MinatObj?.id) cleanupHasilMinatIds.push(sd3MinatObj.id);
+    assert(
+      !sd3InsErr &&
+        !sd3MinatErr &&
+        sd3MinatObj?.tersimpan === true &&
+        Array.isArray(sd3MinatObj?.rekomendasi_program) &&
+        sd3MinatObj.rekomendasi_program.length === 0,
+      'RPC hitung_tes_minat mengembalikan [] (arahan Kodie Lab Blok) untuk SD kelas 2–4',
+    );
+
     // 7B. Batas kapasitas TK maks. 6 pada buka_kelas
     const { error: tkKapErr } = await pengajar3.rpc('buka_kelas', {
       p_program_id: PROGRAM_KENAL_KOMPUTER,

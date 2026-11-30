@@ -57,10 +57,11 @@ export function bidangTeratas(mentah: SkorBidang): Bidang {
   return terbaik;
 }
 
-/** PRD F4: program yang disarankan per jenjang dan kelas (slug). */
+/** PRD F4: program yang disarankan per jenjang dan kelas (slug); SD 2–4 diarahkan ke Kodie Lab. */
 export function rekomendasiProgram(jenjang: Jenjang, kelas: number): string[] {
   if (jenjang === "TK" || (jenjang === "SD" && kelas <= 1)) return ["kenal-komputer"];
-  if (jenjang === "SD") return ["coding-dasar"];
+  if (jenjang === "SD" && kelas >= 5) return ["coding-dasar"];
+  if (jenjang === "SD") return [];
   if (jenjang === "SMP" && kelas <= 8) return ["kelas-reguler-teknologi"];
   return ["simulasi-jurusan-it", "kelas-reguler-teknologi"];
 }

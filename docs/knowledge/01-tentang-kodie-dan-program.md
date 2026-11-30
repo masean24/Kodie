@@ -16,6 +16,10 @@ Kodie mendukung pencapaian **SDG 4 (Pendidikan Berkualitas)** dengan memperluas 
 - **Kapasitas Kelas:** Maksimal **6 siswa** per kelas agar pendampingan anak usia dini tetap hangat dan fokus.
 - **Harga Paket:** **Rp225.000** untuk 1 paket penuh (4 sesi). Tersedia juga **Kelas Coba Gratis 1x (Trial Sesi 1)**.
 
+### Catatan Khusus untuk Siswa SD Kelas 2–4
+- **Belum ada paket kelas berbayar:** Program berbayar Kodie untuk tingkat SD saat ini terfokus pada **Kenal Komputer** (TK B – SD kelas 1) dan **Coding Dasar** (khusus SD kelas 5–6).
+- **Rekomendasi latihan mandiri:** Siswa **SD kelas 2, kelas 3, dan kelas 4** diarahkan untuk berlatih logika pemrograman secara **gratis tanpa akun** melalui **Kodie Lab mode Blok (`/lab?mode=blok`)** menggunakan blok perintah visual berbahasa Indonesia sebelum masuk ke kelas **Coding Dasar** di kelas 5.
+
 ### 2. Coding Dasar (Jenjang SD Kelas 5–6)
 - **Untuk siapa:** Siswa SD kelas 5 dan kelas 6 yang baru mulai belajar logika pemrograman.
 - **Materi utama:** Logika berurutan (*sequence*), berpikir komputasional, perulangan (*loop*), percabangan kondisi, dan pembuatan animasi serta game interaktif menggunakan **Scratch**.

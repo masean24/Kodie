@@ -31,4 +31,4 @@
 
 ## Manfaat Kodie Lab untuk Siswa
 
-Kodie Lab membantu siswa SD, SMP, dan SMA langsung bereksperimen saat mengikuti **Kelas Reguler Teknologi**, **Simulasi Jurusan IT**, atau berlatih mandiri di luar jam kelas. Jika mengalami error saat mencoba kode di Kodie Lab, siswa juga bisa langsung bertanya kepada asisten **Kiko** di halaman `/lab` karena Kiko memahami konteks halaman yang sedang dibuka.
+Kodie Lab membantu siswa TK–SMA langsung bereksperimen — terutama bagi siswa **SD kelas 2–4** yang belum memiliki paket kelas berbayar agar dapat berlatih mandiri gratis di **mode Blok**, serta siswa **Coding Dasar (SD kelas 5–6)**, **Kelas Reguler Teknologi**, dan **Simulasi Jurusan IT** di luar jam kelas. Jika mengalami error saat mencoba kode di Kodie Lab, siswa juga bisa memeriksa baris error dengan **Bit-Cat Mentor** atau langsung bertanya kepada asisten **Kiko** di halaman `/lab` karena Kiko memahami konteks halaman yang sedang dibuka.
