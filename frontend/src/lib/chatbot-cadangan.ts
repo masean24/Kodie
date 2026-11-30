@@ -86,6 +86,22 @@ const INFO_LAB: JawabanCadangan = {
   sitasi: [{ index: 1, title: "Kodie Lab", url: "/lab" }],
 };
 
+/** SD kelas 1–4 dan TK: Coding Dasar baru untuk kelas 5–6, jadi jangan arahkan anak kelas 2–4 ke sana. */
+const INFO_SD_AWAL: JawabanCadangan = {
+  isi:
+    "Program Kodie disusun per usia [1]:\n\n" +
+    "- **TK B sampai SD kelas 1**: **Kenal Komputer** (Rp225.000 per paket 4 sesi), belajar memakai komputer " +
+    "dengan didampingi orang tua [2].\n" +
+    "- **SD kelas 2–4**: belum ada paket berbayar. Sambil menunggu, anak bisa melatih logika gratis di " +
+    "**Kodie Lab mode Blok** [3].\n" +
+    "- **SD kelas 5–6**: **Coding Dasar** (Rp250.000 per paket 4 sesi).",
+  sitasi: [
+    { index: 1, title: "Jalur belajar", url: "/program#jalur-belajar" },
+    { index: 2, title: "Kenal Komputer", url: "/program/kenal-komputer" },
+    { index: 3, title: "Kodie Lab", url: "/lab?mode=blok" },
+  ],
+};
+
 const INFO_UMUM: JawabanCadangan = {
   isi:
     "Kiko sedang tidak bisa terhubung ke layanan jawaban, jadi ini ringkasan info Kodie:\n\n" +
@@ -119,6 +135,9 @@ export function jawabanCadanganKiko(pesan: string): JawabanCadangan {
   if (/daftar|registrasi|akun|persetujuan/.test(q) && JAWABAN[2]) return JAWABAN[2];
   if (/transfer|qris|bukti bayar|pembayaran|cara bayar|masuk kelas|google meet/.test(q) && JAWABAN[3]) return JAWABAN[3];
   if (/simulasi|jurusan|rapor/.test(q) && JAWABAN[1]) return JAWABAN[1];
+  if (/\btk\b|kenal komputer|(\bsd\b|sekolah dasar).*kelas\s*[1-4]\b|kelas\s*[1-4]\s*(\bsd\b|sekolah dasar)/.test(q)) {
+    return INFO_SD_AWAL;
+  }
   if (/\bsd\b|kelas 5|kelas 6|coding dasar|scratch/.test(q) && JAWABAN[0]) return JAWABAN[0];
   return INFO_UMUM;
 }

@@ -25,6 +25,15 @@ describe("jawabanCadanganKiko", () => {
     expect(jawabanCadanganKiko("Apakah kelasnya terpisah per jenjang?").isi).not.toContain("Biaya per paket");
   });
 
+  it("tidak menyarankan Coding Dasar untuk SD kelas 1–4 (audit 2.4)", () => {
+    for (const q of ["Anak saya kelas 3 SD, cocok ikut program apa?", "program untuk SD kelas 2", "anak TK bisa ikut?"]) {
+      const j = jawabanCadanganKiko(q).isi;
+      expect(j).toContain("SD kelas 2–4");
+      expect(j).toContain("Kenal Komputer");
+    }
+    expect(jawabanCadanganKiko("anak SD kelas 6 ikut apa?").isi).toContain("Scratch");
+  });
+
   it("mengenali Tes Minat dan Kodie Lab", () => {
     expect(jawabanCadanganKiko("tes minat itu apa").isi).toContain("12 soal");
     expect(jawabanCadanganKiko("apa itu kodie lab").isi).toContain("4 mode");

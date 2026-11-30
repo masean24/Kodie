@@ -10,15 +10,18 @@
 
 Pengajar di Kodie adalah mahasiswa bidang IT, lulusan, dan pencari kerja paruh waktu terverifikasi (KTP/KTM, SKCK, dan wawancara) yang mengajar dengan **Teaching Playbook** terstandar serta mendapatkan penghasilan berbasis **bagi hasil 30%–40%**.
 
+> **Apa bedanya Kodie?** Bimbel coding TK–SMA yang diajar mahasiswa dan talenta muda, dengan playground coding gratis tanpa akun dan mentor AI yang bertanya balik, bukan memberi jawaban jadi.
+
 Karya ini dikembangkan untuk kompetisi **Software Development SEVENT X (Kategori Website)** dengan dukungan terhadap dua pilar SDGs:
 - **SDG 4 (Quality Education):** Memperluas akses pendidikan coding dan literasi digital berkualitas sejak usia dini (TK B hingga SMA) serta membantu siswa memilih jurusan kuliah IT melalui pengalaman praktik langsung.
-- **SDG 8 (Decent Work and Economic Growth):** Membuka peluang kerja paruh waktu yang fleksibel, layak, dan transparan melalui skema bagi hasil **30%–40%** dan kode referral bagi mahasiswa serta talenta IT.
+- **SDG 8 (Decent Work and Economic Growth):** Membuka peluang kerja paruh waktu yang fleksibel, layak, dan transparan melalui skema bagi hasil **30%–40%** dan kode referral bagi mahasiswa serta talenta IT. Buktinya bisa dilihat langsung di halaman rekrutmen [`/karier`](https://kodie.xevora.me/karier) dan halaman **Penghasilan** pengajar (`/mengajar/penghasilan`, login `pengajar1@seventx.id`): honor per sesi, bagi hasil per siswa, dan kode referral.
 
 ---
 
 ## Daftar Isi
 
 - [Tautan Penting](#tautan-penting)
+- [Coba Kodie dalam 5 Menit](#coba-kodie-dalam-5-menit)
 - [Tim Pengembang](#tim-pengembang)
 - [Program Belajar](#program-belajar)
 - [Fitur Utama Platform](#fitur-utama-platform)
@@ -43,6 +46,20 @@ Karya ini dikembangkan untuk kompetisi **Software Development SEVENT X (Kategori
 | **Panduan Backend & Supabase** | [`backend/README.md`](backend/README.md) |
 | **Panduan Deploy Frontend (Coolify)** | [`frontend/DEPLOY-COOLIFY.md`](frontend/DEPLOY-COOLIFY.md) |
 | **Riwayat Handoff Frontend** | [`frontend/HANDOFF.md`](frontend/HANDOFF.md) |
+
+---
+
+## Coba Kodie dalam 5 Menit
+
+Jalur singkat untuk melihat fitur terkuat Kodie di [kodie.xevora.me](https://kodie.xevora.me). Langkah 1–2 tanpa akun; langkah 3–5 memakai [akun demo](#akun-demo-untuk-juri) (password sama untuk semua akun).
+
+| # | Coba ini | Yang terlihat |
+| --- | --- | --- |
+| 1 | Buka [`/tes-minat`](https://kodie.xevora.me/tes-minat), jawab 12 soal | Persentase minat 4 bidang IT, saran jurusan kuliah, dan program yang cocok. Tanpa akun |
+| 2 | Buka [`/lab?mode=python`](https://kodie.xevora.me/lab?mode=python), hapus tanda titik dua di akhir baris `for` | Lencana **Cek** muncul di baris itu. Klik untuk melihat pertanyaan pemandu Bit-Cat Mentor, bukan kunci jawaban |
+| 3 | Masuk sebagai `ortu1@seventx.id` | Dashboard orang tua: anak dengan jenjang berbeda, jadwal, laporan sesi dari pengajar, dan rekomendasi langkah belajar berikutnya |
+| 4 | Masuk sebagai `pengajar1@seventx.id`, buka **Penghasilan** | Bagi hasil 30% per siswa (40% lewat kode referral): bukti peluang kerja layak bagi mahasiswa (SDG 8) |
+| 5 | Masuk sebagai `admin@seventx.id` | Statistik platform, verifikasi pembayaran dan pengajar, serta live chat yang bisa diambil alih dari Kiko |
 
 ---
 
@@ -165,7 +182,7 @@ Seluruh akun demo di bawah ini tersedia untuk pengujian alur lengkap (booking, Q
 │   ├── DEPLOY-COOLIFY.md      ← Panduan deploy Coolify v4
 │   ├── HANDOFF.md             ← Riwayat revisi & checklist integrasi frontend
 │   ├── public/                ← Aset logo resmi, favicon, manifest, OpenGraph, worker Lab
-│   └── src/                   ← Halaman publik, auth, 4 area peran, komponen, & unit test (21 file)
+│   └── src/                   ← Halaman publik, auth, 4 area peran, komponen, & unit test (22 file)
 └── backend/                   ← Proyek Supabase
     ├── README.md              ← Panduan detail setup & deployment Supabase Cloud
     ├── scripts/               ← Skrip seed-akun, demo-reset, demo-nadia, ingest-knowledge, & test
@@ -225,7 +242,7 @@ npm install
 npm run dev                # Jalankan server pengembangan di http://localhost:3000
 npm run lint               # Cek ESLint
 npm run typecheck          # Cek tipe TypeScript (tsc --noEmit)
-npm test                   # Jalankan 21 file / 144 unit test Vitest
+npm test                   # Jalankan 22 file / 150 unit test Vitest
 npm run build              # Build produksi (output: "standalone")
 ```
 
