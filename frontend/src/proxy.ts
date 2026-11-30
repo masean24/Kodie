@@ -58,6 +58,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const path = request.nextUrl.pathname;
+  // POST Server Action tidak dialihkan: browser mengikuti 307 dengan POST ke halaman tujuan dan aksi tidak pernah
+  // selesai (tombol macet). Aksi tetap aman karena memeriksa sesi sendiri dan dijaga RLS di backend.
+  const aksiServer = request.headers.has("next-action");
   const alihkan = (tujuan: URL) => {
     const r = NextResponse.redirect(tujuan);
     for (const c of response.cookies.getAll()) r.cookies.set(c);
@@ -69,12 +72,12 @@ export async function proxy(request: NextRequest) {
     if (peran === null) return alihkan(new URL("/masuk", request.url));
     return response;
   }
-  if (peran === null && peranArea(path)) {
+  if (peran === null && peranArea(path) && !aksiServer) {
     const url = new URL("/masuk", request.url);
     url.searchParams.set("lanjut", path + request.nextUrl.search);
     return alihkan(url);
   }
-  if (peran && rutekhususTamu(path)) {
+  if (peran && rutekhususTamu(path) && !aksiServer) {
     return alihkan(new URL(DASHBOARD[peran], request.url));
   }
   // Tautan profil lama berbasis UUID → URL slug, dengan 307 asli (redirect di dalam Suspense hanya bisa 200 + meta refresh).

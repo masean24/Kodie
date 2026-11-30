@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import { ambilPenggunaSaya } from "@/lib/api/auth";
 import type { HasilPersetujuan, HasilTesMinat, JawabanMinat, KeputusanPersetujuan, LinkPersetujuan } from "@/types/database";
 import { buatLinkPersetujuan, putuskanPersetujuan } from "@/lib/api/persetujuan";
 import { hapusAnak, tambahAnak, ubahAnak } from "@/lib/api/siswa";
@@ -14,6 +16,8 @@ import { skemaAnak } from "@/lib/validasi/anak";
 type Gagal = { galat: string };
 
 export async function aksiBuatLink(): Promise<{ link: LinkPersetujuan } | Gagal> {
+  // Sesi bisa sudah berakhir saat tab lama masih terbuka (mis. setelah keluar di tab lain): arahkan ke halaman masuk.
+  if (!(await ambilPenggunaSaya())) redirect("/masuk?lanjut=%2Fsiswa%2Fpersetujuan");
   try {
     return { link: await buatLinkPersetujuan() };
   } catch (e) {

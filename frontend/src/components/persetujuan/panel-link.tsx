@@ -19,9 +19,14 @@ export function PanelLink({ namaSiswa }: { namaSiswa: string }) {
     mulai(async () => {
       setGalat(undefined);
       setTersalin(false);
-      const hasil = await aksiBuatLink();
-      if ("galat" in hasil) setGalat(hasil.galat);
-      else setLink(hasil.link);
+      try {
+        const hasil = await aksiBuatLink();
+        if (!hasil) return; // Sesi berakhir: aksi mengalihkan ke halaman masuk.
+        if ("galat" in hasil) setGalat(hasil.galat);
+        else setLink(hasil.link);
+      } catch {
+        setGalat("Link belum bisa dibuat. Periksa koneksi internet, lalu coba lagi.");
+      }
     });
 
   const url = link ? linkPersetujuan(window.location.origin, link.token) : "";
