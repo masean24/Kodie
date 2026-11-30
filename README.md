@@ -138,7 +138,7 @@ Setiap paket terdiri atas **4 sesi** (1 kali per minggu) dilengkapi **silabus pu
 | Lapisan | Teknologi |
 | --- | --- |
 | **Frontend** | Next.js `16.4.6` (App Router, Turbopack, Cache Components, Partial Prefetching, `output: "standalone"`), React `19.3`, TypeScript, Tailwind CSS `v4`, `@supabase/ssr`, React Hook Form, Zod, Lucide Icons, Motion (`motion/react` di `/lab` & `/karier`), CSS Keyframes + Web Animations API, Blockly `13`, CodeMirror `6`, Pyodide WebAssembly, `qrcode`, `jsqr`, dengan mode Terang/Gelap & Footer Piksel 8-bit |
-| **Backend & Database** | Supabase PostgreSQL (**21 SQL migrations**, **31 tabel** dengan **100% RLS aktif**, **10 View**, RPC PL/pgSQL `SECURITY DEFINER`, Supabase Auth, **4 Storage bucket**, Realtime publication pada `notifikasi`, `percakapan_chat`, dan `pesan_chat`, serta **6 job `pg_cron`**) |
+| **Backend & Database** | Supabase PostgreSQL (**22 SQL migrations**, **31 tabel** dengan **100% RLS aktif**, **10 View**, RPC PL/pgSQL `SECURITY DEFINER`, Supabase Auth, **4 Storage bucket**, Realtime publication pada `notifikasi`, `percakapan_chat`, dan `pesan_chat`, serta **6 job `pg_cron`**) |
 | **Edge Functions** | 3 Deno Edge Functions: `buat-meet` (Google Meet REST API v2), `chat` (Chatbot Kiko + Hybrid RAG + PII Guardrail + Live Takeover), dan `lab-mentor` (Bit-Cat Mentor Socratic Debugger) |
 | **AI & RAG** | Hybrid Search `pgvector` (768d L2-normalized `gemini-embedding-001` + PostgreSQL FTS RRF), Auto-Failover LLM (**Agnes AI `agnes-3.0-flash` → Google Gemini → Groq**) |
 | **Deployment Produksi** | Frontend Docker standalone di **Coolify VPS** (`https://kodie.xevora.me`, auto-redeploy branch `main`, healthcheck `/api/sehat`) & Backend di **Supabase Cloud** |
@@ -187,7 +187,7 @@ Seluruh akun demo di bawah ini tersedia untuk pengujian alur lengkap (booking, Q
     ├── README.md              ← Panduan detail setup & deployment Supabase Cloud
     ├── scripts/               ← Skrip seed-akun, demo-reset, demo-nadia, ingest-knowledge, & test
     └── supabase/
-        ├── migrations/        ← 21 SQL migrations (skema, RLS, view, RPC, RAG, referral, log user)
+        ├── migrations/        ← 22 SQL migrations (skema, RLS, view, RPC, RAG, referral, log user)
         ├── functions/         ← 3 Edge Functions (buat-meet, chat, lab-mentor)
         ├── seed.sql           ← Data program, soal minat, 16 playbook, konfigurasi
         └── types/database.ts  ← Tipe TypeScript hasil schema Supabase
@@ -211,7 +211,7 @@ cp .env.example .env
 
 npm install
 npm run typecheck          # Cek tipe TypeScript backend
-npm run db:push            # Terapkan seluruh 21 SQL migration ke Supabase Cloud
+npm run db:push            # Terapkan seluruh 22 SQL migration ke Supabase Cloud
 npm run seed:akun          # Seed 9 akun demo, 4 program, kelas, booking, laporan, rapor & ulasan
 npm run demo:reset         # Reset jadwal QA & Live Demo (H-15m & H-1 Playbook) serta link Meet
 npm run demo:nadia         # (Opsional) Seed data demo Sesi 1 & honor kelas Nadia
