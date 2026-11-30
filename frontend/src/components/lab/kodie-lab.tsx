@@ -101,6 +101,16 @@ function bacaSimpanan(): Simpanan {
   }
 }
 
+/**
+ * Simpanan + mode dari `?mode=` (mis. tautan "Coba di Kodie Lab" di showcase). Hanya tab yang dibuka;
+ * kode siswa yang tersimpan tidak ditimpa. Kode contoh tiap mode sama dengan contoh di showcase.
+ */
+function bacaAwal(): Simpanan {
+  const s = bacaSimpanan();
+  const diminta = new URLSearchParams(window.location.search).get("mode");
+  return MODE_SAH.includes(diminta as Mode) ? { ...s, mode: diminta as Mode } : s;
+}
+
 /** Skrip penghubung di iframe: meneruskan console.log dan galat ke panel Konsol. */
 const JEMBATAN_KONSOL = `<script>
 (function () {
@@ -161,7 +171,7 @@ const bacaDesktopServer = () => false;
 const ATAS_PANEL_BAWAAN = 56;
 
 function IsiKodieLab() {
-  const [kode, setKode] = useState<Simpanan>(bacaSimpanan);
+  const [kode, setKode] = useState<Simpanan>(bacaAwal);
   const mode = kode.mode;
   const [berkas, setBerkas] = useState<BerkasWeb>("html");
   const [versiEditor, setVersiEditor] = useState(0);
@@ -226,6 +236,19 @@ function IsiKodieLab() {
       }
     }, 400);
   };
+
+  // `?mode=` hanya dipakai sekali: simpan mode itu, lalu hapus dari URL agar muat ulang mengikuti pilihan terakhir.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("mode")) return;
+    try {
+      localStorage.setItem(KUNCI, JSON.stringify(terbaru.current));
+    } catch {
+      // Penyimpanan diblokir (mis. mode privat): mode tetap terbuka untuk sesi ini.
+    }
+    url.searchParams.delete("mode");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
 
   // Konsol dari iframe pratinjau.
   useEffect(() => {

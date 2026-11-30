@@ -68,7 +68,9 @@ export function rekomendasiProgram(jenjang: Jenjang, kelas: number): string[] {
 /** Tabel rekomendasi umum untuk tamu yang jenjangnya tidak diketahui. */
 export const REKOMENDASI_UMUM: { untuk: string; program: string[] }[] = [
   { untuk: "TK B–SD kelas 1", program: ["kenal-komputer"] },
-  { untuk: "SD kelas 2–6", program: ["coding-dasar"] },
+  // Coding Dasar untuk SD kelas V–VI (PRD bagian 1). Kelas 2–4 belum punya paket: latihan gratis di Kodie Lab.
+  { untuk: "SD kelas 2–4", program: [] },
+  { untuk: "SD kelas 5–6", program: ["coding-dasar"] },
   { untuk: "SMP kelas 7–8", program: ["kelas-reguler-teknologi"] },
   { untuk: "SMP kelas 9 dan SMA", program: ["simulasi-jurusan-it", "kelas-reguler-teknologi"] },
 ];

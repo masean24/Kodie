@@ -58,7 +58,7 @@ export const MENU_PERAN: Partial<Record<Peran, ItemMenu[]>> = {
   ],
   siswa: [
     { href: "/siswa", label: "Ringkasan", ikon: LayoutDashboard },
-    { href: "/siswa/persetujuan", label: "Persetujuan", ikon: ShieldCheck },
+    { href: "/siswa/persetujuan", label: "Persetujuan", labelPonsel: "Izin", ikon: ShieldCheck },
     { href: "/siswa/booking", label: "Booking", ikon: Wallet },
     { href: "/siswa/rapor", label: "Rapor", ikon: FileText },
   ],

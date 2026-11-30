@@ -18,6 +18,8 @@ interface Karya {
   judul: string;
   jenjang: string;
   mode: string;
+  /** Tab Kodie Lab yang dibuka tombol "Coba di Kodie Lab" (`/lab?mode=`). */
+  modeLab: "blok" | "turtle" | "web" | "python";
   ikon: LucideIcon;
   ket: string;
   kode: string;
@@ -85,6 +87,7 @@ const KARYA: Karya[] = [
     judul: "Kiko menggambar persegi",
     jenjang: "SD",
     mode: "Blok",
+    modeLab: "blok",
     ikon: Blocks,
     ket: "Menyusun blok maju dan belok di dalam perulangan. Cocok untuk mengenal urutan dan perulangan tanpa mengetik kode.",
     kode: "ulangi 4 kali:\n  maju 120 langkah\n  belok kanan 90 derajat\nKiko bilang \"Persegi selesai!\"",
@@ -94,6 +97,7 @@ const KARYA: Karya[] = [
     judul: "Bunga warna-warni",
     jenjang: "SD–SMP",
     mode: "Python Turtle",
+    modeLab: "turtle",
     ikon: PenTool,
     ket: "Dua belas lingkaran yang diputar sedikit demi sedikit membentuk bunga. Belajar perulangan, daftar, dan sudut.",
     kode: "for i in range(12):\n    kiko.pencolor(warna[i % len(warna)])\n    kiko.circle(80)\n    kiko.left(30)",
@@ -103,6 +107,7 @@ const KARYA: Karya[] = [
     judul: "Kartu sapa interaktif",
     jenjang: "SMP–SMA",
     mode: "HTML, CSS, JS",
+    modeLab: "web",
     ikon: Code2,
     ket: "Halaman web kecil dengan tombol yang menghitung jumlah klik. Belajar struktur HTML, gaya CSS, dan event JavaScript.",
     kode: 'tombol.addEventListener("click", () => {\n  jumlah = jumlah + 1;\n  hitung.textContent = "Klik ke-" + jumlah;\n});',
@@ -112,6 +117,7 @@ const KARYA: Karya[] = [
     judul: "Hitung rata-rata nilai",
     jenjang: "SMP–SMA",
     mode: "Python",
+    modeLab: "python",
     ikon: Terminal,
     ket: "Program Python yang mencetak tabel perkalian dan menghitung rata-rata nilai dengan fungsi buatan sendiri.",
     kode: "def rata_rata(angka):\n    return sum(angka) / len(angka)\n\nprint(rata_rata([80, 92, 75, 88]))",
@@ -163,7 +169,7 @@ export default function HalamanShowcase() {
                   >
                     <code>{k.kode}</code>
                   </pre>
-                  <TombolTautan href="/lab" varian="kedua" panah className="mt-auto self-start">
+                  <TombolTautan href={`/lab?mode=${k.modeLab}#ruang-lab`} varian="kedua" panah className="mt-auto self-start">
                     Coba di Kodie Lab
                   </TombolTautan>
                 </div>

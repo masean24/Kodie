@@ -92,6 +92,11 @@ export const skemaSiswa = z
   .refine((d) => (KELAS_PER_JENJANG[d.jenjang] as readonly number[]).includes(d.kelas), {
     path: ["kelas"],
     message: "Pilih kelas yang sesuai jenjang.",
+    // Tetap diperiksa walau isian lain belum valid, supaya pesan Kelas muncul bersama pesan lain.
+    when(payload: { value: unknown }) {
+      const j = (payload.value as { jenjang?: unknown } | null)?.jenjang;
+      return j === "SMP" || j === "SMA";
+    },
   })
   .refine(cocokPassword.cek, cocokPassword.pesan);
 

@@ -45,7 +45,7 @@ async function Isi({ searchParams }: { searchParams: Promise<Record<string, stri
       infoDemo={
         pakaiMock
           ? { judul: "Mode mock: akun contoh", password: "kodie-mock-123", akun: akunMock.map((a) => a.email) }
-          : { judul: "Akun demo (Supabase)", password: "DemoSeventX123!", akun: AKUN_DEMO_SUPABASE }
+          : { judul: "Akun demo", password: "DemoSeventX123!", akun: AKUN_DEMO_SUPABASE }
       }
     />
   );

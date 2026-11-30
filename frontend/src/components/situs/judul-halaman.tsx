@@ -37,7 +37,7 @@ export function BandKodie({
         <Kontainer data-tanpa-animasi className="relative z-10 pt-4 md:pt-6">
           <TombolKembali diBlok />
         </Kontainer>
-        <RevealHero className="contents" kataJudul={kataJudul} kataTeks={kataTeks}>
+        <RevealHero className="contents" kataJudul={kataJudul} kataTeks={kataTeks} cepat>
           {children}
         </RevealHero>
       </div>

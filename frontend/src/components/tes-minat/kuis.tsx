@@ -26,6 +26,21 @@ export function Kuis({ soal, peserta }: { soal: SoalMinatPublik[]; peserta: Pese
   }
   if (peserta.mode === "tamu") return <KuisInti soal={soal} siswaId={null} />;
 
+  // Orang tua yang belum punya profil anak tetap boleh mencoba tes; hasilnya tidak disimpan, seperti tamu.
+  if (peserta.anak.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="mx-auto flex w-full max-w-[700px] flex-col gap-3 rounded-card-sm bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p>Belum ada profil anak, jadi hasil tes ini tidak disimpan. Tambahkan profil anak agar hasilnya tersimpan.</p>
+          <TombolTautan href="/orang-tua/anak" varian="kedua" className="shrink-0">
+            Tambah anak
+          </TombolTautan>
+        </div>
+        <KuisInti soal={soal} siswaId={null} />
+      </div>
+    );
+  }
+
   const anak = peserta.anak.find((a) => a.id === anakId);
   if (anak) {
     return <KuisInti key={anak.id} soal={soal} siswaId={anak.id} namaPeserta={anak.nama} gantiPeserta={() => setAnakId(null)} />;
@@ -35,44 +50,35 @@ export function Kuis({ soal, peserta }: { soal: SoalMinatPublik[]; peserta: Pese
     <div className="mx-auto max-w-[700px] rounded-card bg-gradient-to-b from-primary-subtle to-surface-sunken p-5 md:p-12">
       <h2 className="text-2xl leading-[32px] font-extrabold md:text-32 md:leading-[40px]">Tes minat untuk anak siapa?</h2>
       <p className="mt-3 text-text-muted">Hasilnya disimpan di profil anak dan dipakai untuk rekomendasi program sesuai jenjangnya.</p>
-      {peserta.anak.length === 0 ? (
-        <div className="mt-6 rounded-card-sm bg-surface p-5">
-          <p>Belum ada profil anak. Tambahkan dulu, lalu kembali ke sini.</p>
-          <TombolTautan href="/orang-tua/anak" className="mt-4">
-            Tambah anak
-          </TombolTautan>
-        </div>
-      ) : (
-        <form
-          className="mt-6 flex flex-col gap-4 rounded-card-sm bg-surface p-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!pilihan) setGalat(true);
-            else setAnakId(pilihan);
+      <form
+        className="mt-6 flex flex-col gap-4 rounded-card-sm bg-surface p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!pilihan) setGalat(true);
+          else setAnakId(pilihan);
+        }}
+      >
+        <Pilihan
+          id="pilih-anak"
+          label="Pilih anak"
+          value={pilihan}
+          galat={galat ? "Pilih salah satu anak." : undefined}
+          onChange={(e) => {
+            setPilihan(e.target.value);
+            setGalat(false);
           }}
         >
-          <Pilihan
-            id="pilih-anak"
-            label="Pilih anak"
-            value={pilihan}
-            galat={galat ? "Pilih salah satu anak." : undefined}
-            onChange={(e) => {
-              setPilihan(e.target.value);
-              setGalat(false);
-            }}
-          >
-            <option value="">Pilih anak</option>
-            {peserta.anak.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nama} ({labelKelas(a.jenjang, a.kelas)})
-              </option>
-            ))}
-          </Pilihan>
-          <div>
-            <Tombol type="submit">Mulai tes</Tombol>
-          </div>
-        </form>
-      )}
+          <option value="">Pilih anak</option>
+          {peserta.anak.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.nama} ({labelKelas(a.jenjang, a.kelas)})
+            </option>
+          ))}
+        </Pilihan>
+        <div>
+          <Tombol type="submit">Mulai tes</Tombol>
+        </div>
+      </form>
     </div>
   );
 }

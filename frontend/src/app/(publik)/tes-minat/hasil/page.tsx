@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ambilDaftarProgram } from "@/lib/api/program";
+import { ambilPenggunaSaya } from "@/lib/api/auth";
 import { Kerangka, Kontainer } from "@/components/ui/dasar";
 import { HasilTes } from "@/components/tes-minat/hasil";
 
@@ -17,6 +18,8 @@ export default function HalamanHasil() {
 }
 
 async function Isi() {
-  const program = await ambilDaftarProgram();
-  return <HasilTes namaProgram={Object.fromEntries(program.map((p) => [p.slug, p.nama]))} />;
+  const [program, pengguna] = await Promise.all([ambilDaftarProgram(), ambilPenggunaSaya()]);
+  return (
+    <HasilTes namaProgram={Object.fromEntries(program.map((p) => [p.slug, p.nama]))} peran={pengguna?.peran ?? null} />
+  );
 }

@@ -33,11 +33,13 @@ export function KataHero({ teks, mulaiDari = 0 }: { teks: string; mulaiDari?: nu
  * lencana 0–0,45 → kata judul mulai 0,30 (0,6 dtk per kata, jeda 0,09) → sorotan meletup 0,3 dtk sebelum
  * judul selesai → kata paragraf menyusul (0,4 dtk, jeda 0,022) → tombol aksi (jeda 0,1).
  */
-function jadwal(kataJudul: number, kataTeks: number) {
-  const judul = 0.3;
+function jadwal(kataJudul: number, kataTeks: number, cepat: boolean) {
+  // `cepat` (band halaman dalam): judul langsung mulai dan paragraf tidak menunggu judul selesai, supaya
+  // isi di atas lipatan sudah terbaca dalam ±1 detik, juga di ponsel.
+  const judul = cepat ? 0 : 0.3;
   const judulSelesai = judul + Math.max(kataJudul - 1, 0) * 0.09 + 0.6;
   const pil = judulSelesai - 0.3;
-  const teks = pil + 0.55 - 0.3;
+  const teks = cepat ? 0.2 : pil + 0.55 - 0.3;
   const teksSelesai = teks + Math.max(kataTeks - 1, 0) * 0.022 + 0.4;
   const aksi = teksSelesai - 0.35;
   const dtk = (n: number) => `${Math.round(n * 1000)}ms`;
@@ -63,6 +65,7 @@ export function RevealHero({
   className,
   kataJudul,
   kataTeks,
+  cepat = false,
 }: {
   children: ReactNode;
   className?: string;
@@ -70,9 +73,11 @@ export function RevealHero({
   kataJudul: number;
   /** Jumlah kata `KataHero` di dalam paragraf. */
   kataTeks: number;
+  /** Jadwal ringkas untuk band halaman dalam (lihat `jadwal`). */
+  cepat?: boolean;
 }) {
   return (
-    <div className={className ? `reveal-hero ${className}` : "reveal-hero"} style={jadwal(kataJudul, kataTeks)}>
+    <div className={className ? `reveal-hero ${className}` : "reveal-hero"} style={jadwal(kataJudul, kataTeks, cepat)}>
       {children}
     </div>
   );

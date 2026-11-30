@@ -69,7 +69,7 @@ const KOLOM_NAVIGASI: {
     judul: "Bantuan",
     item: [
       { jenis: "link", href: "/kebijakan-privasi", label: "Kebijakan privasi", sumber: "privasi" },
-      { jenis: "link", href: "/program", label: "Panduan belajar", sumber: "panduan" },
+      { jenis: "link", href: "/program#jalur-belajar", label: "Panduan belajar", sumber: "panduan" },
     ],
   },
   {

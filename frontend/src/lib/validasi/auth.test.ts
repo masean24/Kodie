@@ -52,3 +52,11 @@ describe("ulangi password", () => {
     expect(r.success).toBe(true);
   });
 });
+
+describe("kelas siswa", () => {
+  it("pesan Kelas muncul walau isian lain kosong (audit 2.2)", () => {
+    const r = skemaSiswa.safeParse({ peran: "siswa", jenjang: "SMP", kelas: "", nama: "", email: "" });
+    const pesan = r.error?.issues.filter((i) => i.path[0] === "kelas").map((i) => i.message) ?? [];
+    expect(pesan).toEqual(["Pilih kelas yang sesuai jenjang."]);
+  });
+});

@@ -23,7 +23,7 @@ export const POSISI: Posisi[] = [
     judul: "Pengajar Coding Dasar",
     bidang: "software",
     ringkas: "Kenalkan logika dan algoritma lewat Scratch dan permainan untuk siswa SD.",
-    jenjang: "SD kelas 3–6",
+    jenjang: "SD kelas 5–6",
     materi: ["Scratch", "Logika dan algoritma", "Computational thinking"],
     tugas: [
       "Mengajar kelas daring kelompok kecil sesuai jadwal yang kamu buka sendiri.",

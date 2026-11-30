@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
-import type { Bidang, HasilTesMinat } from "@/types/database";
+import type { Bidang, HasilTesMinat, Peran } from "@/types/database";
 import { NAMA_BIDANG, REKOMENDASI_UMUM, URUTAN_BIDANG } from "@/lib/tes-minat";
 import { cx } from "@/lib/cx";
 import { Catatan, Kerangka, StateKosong } from "@/components/ui/dasar";
@@ -25,7 +25,8 @@ function useHasil(): HasilTesMinat | null | undefined {
   return mentah ? bacaHasil() : null;
 }
 
-export function HasilTes({ namaProgram }: { namaProgram: Record<string, string> }) {
+/** `peran`: null untuk tamu. Pengguna yang sudah login tidak diajak mendaftar lagi. */
+export function HasilTes({ namaProgram, peran }: { namaProgram: Record<string, string>; peran: Peran | null }) {
   const hasil = useHasil();
 
   if (hasil === undefined) {
@@ -73,7 +74,13 @@ export function HasilTes({ namaProgram }: { namaProgram: Record<string, string> 
 
       <Catatan judul="Hasil ini saran, bukan keputusan">
         Kamu tetap bebas memilih kelas dan jurusan.{" "}
-        {hasil.tersimpan ? "Hasil ini sudah tersimpan di profil siswa." : "Hasil tamu tidak tersimpan. Daftar dulu kalau ingin menyimpannya."}
+        {hasil.tersimpan
+          ? "Hasil ini sudah tersimpan di profil siswa."
+          : peran === "orang_tua"
+            ? "Hasil ini tidak tersimpan karena belum ada profil anak. Tambahkan profil anak, lalu ulangi tes untuk menyimpannya."
+            : peran
+              ? "Hasil ini tidak tersimpan di profil mana pun."
+              : "Hasil tamu tidak tersimpan. Daftar dulu kalau ingin menyimpannya."}
       </Catatan>
 
       <section aria-labelledby="judul-skor" className="rounded-card bg-surface p-6 md:p-8">
@@ -128,6 +135,14 @@ export function HasilTes({ namaProgram }: { namaProgram: Record<string, string> 
                     <Check aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
                     <span>
                       {r.untuk}:{" "}
+                      {r.program.length === 0 ? (
+                        <>
+                          belum ada paket, latihan gratis di{" "}
+                          <Link href="/lab?mode=blok#ruang-lab" className="font-semibold text-primary underline-offset-4 hover:underline">
+                            Kodie Lab mode Blok
+                          </Link>
+                        </>
+                      ) : null}
                       {r.program.map((slug, i) => (
                         <span key={slug}>
                           {i === 0 ? null : ", lalu "}
@@ -147,7 +162,11 @@ export function HasilTes({ namaProgram }: { namaProgram: Record<string, string> 
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        {hasil.tersimpan ? null : (
+        {hasil.tersimpan ? null : peran === "orang_tua" ? (
+          <TombolTautan href="/orang-tua/anak" ukuran="lg">
+            Tambah profil anak
+          </TombolTautan>
+        ) : peran ? null : (
           <TombolTautan href="/daftar" ukuran="lg">
             Daftar dan simpan hasil
           </TombolTautan>

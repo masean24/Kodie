@@ -15,7 +15,7 @@ export function JalurBelajar({ slugTersedia }: { slugTersedia: string[] }) {
   const totalBulan = tahap.reduce((n, t) => n + t.level.length, 0);
 
   return (
-    <section aria-labelledby="judul-jalur" className="mt-16" data-tanpa-animasi>
+    <section id="jalur-belajar" aria-labelledby="judul-jalur" className="mt-16 scroll-mt-24" data-tanpa-animasi>
       <div className="flex flex-col gap-2">
         <p className="inline-flex items-center gap-2 font-display text-sm font-bold text-primary">
           <Route aria-hidden className="size-4" /> Jalur belajar berkelanjutan
