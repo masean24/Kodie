@@ -1,6 +1,6 @@
 # Frontend Kodie
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4. Aturan kerja ada di `CLAUDE.md`.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4.
 
 ## Menjalankan
 

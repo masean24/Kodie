@@ -41,11 +41,8 @@ Karya ini dikembangkan untuk kompetisi **Software Development SEVENT X (Kategori
 | **Video Demo (YouTube)** | [https://youtu.be/0zwR_tM6IeY](https://youtu.be/0zwR_tM6IeY) |
 | **Repository GitHub** | [https://github.com/masean24/Kodie](https://github.com/masean24/Kodie) |
 | **Dokumen Spesifikasi (PRD)** | [`docs/PRD.md`](docs/PRD.md) |
-| **Log Keputusan Arsitektur** | [`docs/KEPUTUSAN.md`](docs/KEPUTUSAN.md) |
-| **Serah Terima Kontrak BE → FE** | [`docs/SERAH-TERIMA-FE.md`](docs/SERAH-TERIMA-FE.md) |
 | **Panduan Backend & Supabase** | [`backend/README.md`](backend/README.md) |
 | **Panduan Deploy Frontend (Coolify)** | [`frontend/DEPLOY-COOLIFY.md`](frontend/DEPLOY-COOLIFY.md) |
-| **Riwayat Handoff Frontend** | [`frontend/HANDOFF.md`](frontend/HANDOFF.md) |
 
 ---
 
@@ -170,17 +167,13 @@ Seluruh akun demo di bawah ini tersedia untuk pengujian alur lengkap (booking, Q
 ```text
 .
 ├── README.md                  ← Dokumentasi utama proyek
-├── CLAUDE.md                  ← Aturan & panduan kerja monorepo
 ├── docs/
 │   ├── PRD.md                 ← Spesifikasi produk, model data, dan kontrak API (F1–F14)
-│   ├── KEPUTUSAN.md           ← Log keputusan arsitektur & pembaruan kontrak
-│   ├── SERAH-TERIMA-FE.md     ← Dokumentasi kontrak integrasi Backend → Frontend
 │   ├── knowledge/             ← 7 dokumen basis pengetahuan Hybrid RAG Chatbot Kiko
-│   └── konten/                ← Soal tes minat jurusan IT & berkas draf Teaching Playbook
+│   └── konten/playbook/       ← Berkas Teaching Playbook untuk seed basis data
 ├── frontend/                  ← Aplikasi Next.js 16 (App Router, TypeScript, Tailwind CSS v4)
 │   ├── Dockerfile             ← Build multi-stage standalone untuk Coolify
 │   ├── DEPLOY-COOLIFY.md      ← Panduan deploy Coolify v4
-│   ├── HANDOFF.md             ← Riwayat revisi & checklist integrasi frontend
 │   ├── public/                ← Aset logo resmi, favicon, manifest, OpenGraph, worker Lab
 │   └── src/                   ← Halaman publik, auth, 4 area peran, komponen, & unit test (22 file)
 └── backend/                   ← Proyek Supabase
