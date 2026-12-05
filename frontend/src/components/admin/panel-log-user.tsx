@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, RefreshCw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, SlidersHorizontal, X } from "lucide-react";
 import type {
   AksiLogUser,
   DataLogAktivitasUser,
@@ -191,6 +191,7 @@ export function PanelLogUser({
   const [perHalaman, setPerHalaman] = useState<number>(10);
   const [halamanKehadiran, setHalamanKehadiran] = useState(1);
   const [halamanRiwayat, setHalamanRiwayat] = useState(1);
+  const [bukaFilterMobile, setBukaFilterMobile] = useState(false);
 
   const sekarang = useMemo(() => new Date(sekarangIso), [sekarangIso]);
   const needle = cari.trim().toLowerCase();
@@ -252,6 +253,11 @@ export function PanelLogUser({
 
   const kartuAktifDefault =
     tab === "kehadiran" && status === "semua" && peran === "semua" && !needle;
+
+  const jumlahFilterAktif =
+    ((tab === "kehadiran" ? status !== "semua" : aksi !== "semua") ? 1 : 0) +
+    (peran !== "semua" ? 1 : 0) +
+    (perHalaman !== 10 ? 1 : 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -319,11 +325,11 @@ export function PanelLogUser({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Bagian log user"
-          className="inline-flex flex-wrap gap-1.5 rounded-card bg-surface p-1.5"
+          className="grid w-full grid-cols-2 gap-1 rounded-full border border-border-strong/60 bg-surface-sunken p-1 sm:inline-flex sm:w-auto"
         >
           <button
             id="tab-kehadiran"
@@ -333,13 +339,14 @@ export function PanelLogUser({
             aria-controls="panel-kehadiran"
             onClick={() => setTab("kehadiran")}
             className={cx(
-              "min-h-touch rounded-full px-4 text-sm font-semibold transition-colors",
+              "min-h-touch min-w-0 rounded-full px-2.5 text-center text-sm font-semibold whitespace-nowrap transition-colors sm:px-4",
               tab === "kehadiran"
-                ? "bg-primary text-primary-foreground"
-                : "text-text-muted hover:bg-surface-sunken hover:text-text",
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-text hover:bg-surface",
             )}
           >
-            Status kehadiran ({daftarUserTersaring.length})
+            <span className="sm:hidden">Kehadiran ({daftarUserTersaring.length})</span>
+            <span className="hidden sm:inline">Status kehadiran ({daftarUserTersaring.length})</span>
           </button>
           <button
             id="tab-riwayat"
@@ -349,134 +356,171 @@ export function PanelLogUser({
             aria-controls="panel-riwayat"
             onClick={() => setTab("riwayat")}
             className={cx(
-              "min-h-touch rounded-full px-4 text-sm font-semibold transition-colors",
+              "min-h-touch min-w-0 rounded-full px-2.5 text-center text-sm font-semibold whitespace-nowrap transition-colors sm:px-4",
               tab === "riwayat"
-                ? "bg-primary text-primary-foreground"
-                : "text-text-muted hover:bg-surface-sunken hover:text-text",
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-text hover:bg-surface",
             )}
           >
-            Riwayat masuk &amp; keluar ({riwayatTersaring.length})
+            <span className="sm:hidden">Riwayat ({riwayatTersaring.length})</span>
+            <span className="hidden sm:inline">Riwayat masuk &amp; keluar ({riwayatTersaring.length})</span>
           </button>
         </div>
 
-        <Tombol
-          varian="kedua"
-          onClick={() => startRefresh(() => router.refresh())}
-          disabled={isRefreshing}
-          title="Muat ulang status kehadiran terbaru"
-          className="shrink-0"
-        >
-          <RefreshCw aria-hidden className={cx("size-4", isRefreshing && "animate-spin")} />
-          Segarkan
-        </Tombol>
+        <div className="hidden shrink-0 sm:block">
+          <Tombol
+            varian="kedua"
+            onClick={() => startRefresh(() => router.refresh())}
+            disabled={isRefreshing}
+            title="Muat ulang status kehadiran terbaru"
+          >
+            <RefreshCw aria-hidden className={cx("size-4", isRefreshing && "animate-spin")} />
+            Segarkan
+          </Tombol>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 rounded-card bg-surface p-3.5 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="flex min-w-[200px] flex-1 flex-col gap-2">
-          <label htmlFor="cari-user-log" className="font-bold">
-            Cari nama atau email
-          </label>
-          <div className="relative">
-            <input
-              id="cari-user-log"
-              type="text"
-              placeholder="Contoh: nadia atau @gmail.com"
-              value={cari}
-              onChange={(e) => {
-                setCari(e.target.value);
-                setHalamanKehadiran(1);
-                setHalamanRiwayat(1);
-              }}
-              className="min-h-control w-full rounded-md border-[1.5px] border-border-strong bg-surface pl-4 pr-10 text-base text-text placeholder:text-text-muted"
-            />
-            {cari ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setCari("");
+        <div className="flex items-end gap-2 sm:min-w-[200px] sm:flex-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <label htmlFor="cari-user-log" className="sr-only font-bold sm:not-sr-only">
+              Cari nama atau email
+            </label>
+            <div className="relative">
+              <input
+                id="cari-user-log"
+                type="text"
+                placeholder="Cari nama atau email…"
+                value={cari}
+                onChange={(e) => {
+                  setCari(e.target.value);
                   setHalamanKehadiran(1);
                   setHalamanRiwayat(1);
                 }}
-                aria-label="Hapus pencarian"
-                className="absolute inset-y-0 right-1.5 my-auto grid size-8 place-items-center rounded-full text-text-muted hover:bg-surface-sunken hover:text-text"
-              >
-                <X aria-hidden className="size-4" />
-              </button>
-            ) : null}
+                className="min-h-control w-full rounded-md border-[1.5px] border-border-strong bg-surface pl-4 pr-10 text-base text-text placeholder:text-text-muted"
+              />
+              {cari ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCari("");
+                    setHalamanKehadiran(1);
+                    setHalamanRiwayat(1);
+                  }}
+                  aria-label="Hapus pencarian"
+                  className="absolute inset-y-0 right-1.5 my-auto grid size-8 place-items-center rounded-full text-text-muted hover:bg-surface-sunken hover:text-text"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 gap-2 sm:hidden">
+            <button
+              type="button"
+              onClick={() => setBukaFilterMobile((prev) => !prev)}
+              aria-expanded={bukaFilterMobile}
+              className={cx(
+                "inline-flex min-h-control items-center gap-1.5 rounded-md border-[1.5px] border-border-strong bg-surface px-3 text-sm font-semibold text-text transition-colors hover:bg-surface-sunken",
+                (bukaFilterMobile || jumlahFilterAktif > 0) && "border-primary bg-primary/5",
+              )}
+            >
+              <SlidersHorizontal aria-hidden className="size-4" />
+              <span>Filter</span>
+              {jumlahFilterAktif > 0 ? (
+                <span className="grid size-5 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground tabular-nums">
+                  {jumlahFilterAktif}
+                </span>
+              ) : null}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => startRefresh(() => router.refresh())}
+              disabled={isRefreshing}
+              aria-label="Segarkan data"
+              title="Muat ulang status kehadiran terbaru"
+              className="grid min-h-control min-w-control place-items-center rounded-md border-[1.5px] border-border-strong bg-surface text-text transition-colors hover:bg-surface-sunken disabled:opacity-50"
+            >
+              <RefreshCw aria-hidden className={cx("size-4", isRefreshing && "animate-spin")} />
+            </button>
           </div>
         </div>
 
-        {tab === "kehadiran" ? (
+        <div className={cx(bukaFilterMobile ? "grid grid-cols-1 gap-3 pt-1" : "hidden", "sm:contents")}>
+          {tab === "kehadiran" ? (
+            <Pilihan
+              id="filter-kehadiran"
+              label="Kehadiran"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value as StatusKehadiranUser | "semua");
+                setHalamanKehadiran(1);
+              }}
+              className="w-full sm:w-[210px]"
+            >
+              {OPSI_KEHADIRAN.map((o) => (
+                <option key={o.nilai} value={o.nilai}>
+                  {o.label}
+                </option>
+              ))}
+            </Pilihan>
+          ) : (
+            <Pilihan
+              id="filter-kejadian-log"
+              label="Kejadian"
+              value={aksi}
+              onChange={(e) => {
+                setAksi(e.target.value as AksiLogUser | "semua");
+                setHalamanRiwayat(1);
+              }}
+              className="w-full sm:w-[190px]"
+            >
+              {OPSI_AKSI.map((o) => (
+                <option key={o.nilai} value={o.nilai}>
+                  {o.label}
+                </option>
+              ))}
+            </Pilihan>
+          )}
+
           <Pilihan
-            id="filter-kehadiran"
-            label="Kehadiran"
-            value={status}
+            id="filter-peran-user"
+            label="Peran"
+            value={peran}
             onChange={(e) => {
-              setStatus(e.target.value as StatusKehadiranUser | "semua");
+              setPeran(e.target.value as Peran | "semua");
               setHalamanKehadiran(1);
-            }}
-            className="w-full sm:w-[210px]"
-          >
-            {OPSI_KEHADIRAN.map((o) => (
-              <option key={o.nilai} value={o.nilai}>
-                {o.label}
-              </option>
-            ))}
-          </Pilihan>
-        ) : (
-          <Pilihan
-            id="filter-kejadian-log"
-            label="Kejadian"
-            value={aksi}
-            onChange={(e) => {
-              setAksi(e.target.value as AksiLogUser | "semua");
               setHalamanRiwayat(1);
             }}
             className="w-full sm:w-[190px]"
           >
-            {OPSI_AKSI.map((o) => (
+            {OPSI_PERAN.map((o) => (
               <option key={o.nilai} value={o.nilai}>
                 {o.label}
               </option>
             ))}
           </Pilihan>
-        )}
 
-        <Pilihan
-          id="filter-peran-user"
-          label="Peran"
-          value={peran}
-          onChange={(e) => {
-            setPeran(e.target.value as Peran | "semua");
-            setHalamanKehadiran(1);
-            setHalamanRiwayat(1);
-          }}
-          className="w-full sm:w-[190px]"
-        >
-          {OPSI_PERAN.map((o) => (
-            <option key={o.nilai} value={o.nilai}>
-              {o.label}
-            </option>
-          ))}
-        </Pilihan>
-
-        <Pilihan
-          id="ukuran-halaman-log"
-          label="Per halaman"
-          value={String(perHalaman)}
-          onChange={(e) => {
-            setPerHalaman(Number(e.target.value) || 10);
-            setHalamanKehadiran(1);
-            setHalamanRiwayat(1);
-          }}
-          className="w-full sm:w-[160px]"
-        >
-          {OPSI_PER_HALAMAN.map((n) => (
-            <option key={n} value={n}>
-              {n} baris
-            </option>
-          ))}
-        </Pilihan>
+          <Pilihan
+            id="ukuran-halaman-log"
+            label="Per halaman"
+            value={String(perHalaman)}
+            onChange={(e) => {
+              setPerHalaman(Number(e.target.value) || 10);
+              setHalamanKehadiran(1);
+              setHalamanRiwayat(1);
+            }}
+            className="w-full sm:w-[160px]"
+          >
+            {OPSI_PER_HALAMAN.map((n) => (
+              <option key={n} value={n}>
+                {n} baris
+              </option>
+            ))}
+          </Pilihan>
+        </div>
       </div>
 
       {tab === "kehadiran" ? (
