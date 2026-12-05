@@ -212,3 +212,59 @@ export function hitungLogAktivitasMock(input: {
     riwayat_log: riwayatLog,
   };
 }
+
+export interface HasilHalaman<T> {
+  items: T[];
+  halaman: number;
+  totalHalaman: number;
+  totalItem: number;
+  dari: number;
+  sampai: number;
+}
+
+/** Potong daftar menjadi satu halaman aman lengkap dengan metadata rentang item. */
+export function potongHalaman<T>(
+  items: readonly T[],
+  halaman: number,
+  perHalaman: number,
+): HasilHalaman<T> {
+  const ukuran = Math.max(1, Math.floor(perHalaman || 10));
+  const totalItem = items.length;
+  const totalHalaman = Math.max(1, Math.ceil(totalItem / ukuran));
+  const halamanAman = Math.min(Math.max(1, Math.floor(halaman || 1)), totalHalaman);
+  const awal = (halamanAman - 1) * ukuran;
+  const potongan = items.slice(awal, awal + ukuran);
+
+  return {
+    items: potongan,
+    halaman: halamanAman,
+    totalHalaman,
+    totalItem,
+    dari: totalItem === 0 ? 0 : awal + 1,
+    sampai: awal + potongan.length,
+  };
+}
+
+export interface WaktuUtamaKehadiran {
+  waktu: string | null;
+  label: "Aktif" | "Keluar" | "Masuk" | null;
+}
+
+/** Pilih stempel waktu utama yang paling mewakili status kehadiran user saat ini. */
+export function waktuUtamaKehadiran(
+  u: Pick<
+    ItemStatusUserAdmin,
+    "status_kehadiran" | "terakhir_aktif_pada" | "terakhir_login_pada" | "terakhir_logout_pada"
+  >,
+): WaktuUtamaKehadiran {
+  if (u.status_kehadiran === "sudah_keluar") {
+    const waktu = u.terakhir_logout_pada ?? u.terakhir_aktif_pada ?? u.terakhir_login_pada;
+    return { waktu, label: waktu ? "Keluar" : null };
+  }
+  if (u.status_kehadiran === "sedang_aktif") {
+    const waktu = u.terakhir_aktif_pada ?? u.terakhir_login_pada;
+    return { waktu, label: waktu ? "Aktif" : null };
+  }
+  const waktu = u.terakhir_aktif_pada ?? u.terakhir_login_pada ?? u.terakhir_logout_pada;
+  return { waktu, label: waktu ? "Masuk" : null };
+}

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   formatRelatifSingkat,
   hitungLogAktivitasMock,
+  potongHalaman,
   ringkasPerangkat,
   tentukanStatusKehadiran,
+  waktuUtamaKehadiran,
 } from "./aktivitas-user";
 
 describe("helper log & aktivitas user", () => {
@@ -142,5 +144,101 @@ describe("helper log & aktivitas user", () => {
     });
     expect(hasil.daftar_user.map((u) => u.id)).toEqual(["u-aktif", "u-keluar", "u-belum"]);
     expect(hasil.riwayat_log[0]?.email).toBe("sari@contoh.id");
+  });
+
+  it("memotong daftar per halaman dengan aman termasuk kasus batas", () => {
+    expect(potongHalaman([], 1, 10)).toEqual({
+      items: [],
+      halaman: 1,
+      totalHalaman: 1,
+      totalItem: 0,
+      dari: 0,
+      sampai: 0,
+    });
+
+    const data = Array.from({ length: 23 }, (_, i) => i + 1);
+    expect(potongHalaman(data, 1, 10)).toEqual({
+      items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      halaman: 1,
+      totalHalaman: 3,
+      totalItem: 23,
+      dari: 1,
+      sampai: 10,
+    });
+    expect(potongHalaman(data, 2, 10)).toEqual({
+      items: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+      halaman: 2,
+      totalHalaman: 3,
+      totalItem: 23,
+      dari: 11,
+      sampai: 20,
+    });
+    expect(potongHalaman(data, 3, 10)).toEqual({
+      items: [21, 22, 23],
+      halaman: 3,
+      totalHalaman: 3,
+      totalItem: 23,
+      dari: 21,
+      sampai: 23,
+    });
+    expect(potongHalaman(data, 99, 10)).toEqual({
+      items: [21, 22, 23],
+      halaman: 3,
+      totalHalaman: 3,
+      totalItem: 23,
+      dari: 21,
+      sampai: 23,
+    });
+    expect(potongHalaman(data, -2, 10).halaman).toBe(1);
+  });
+
+  it("memilih stempel waktu utama kehadiran sesuai status user", () => {
+    expect(
+      waktuUtamaKehadiran({
+        status_kehadiran: "sudah_keluar",
+        terakhir_aktif_pada: "2026-12-05T10:00:00Z",
+        terakhir_login_pada: "2026-12-05T09:00:00Z",
+        terakhir_logout_pada: "2026-12-05T10:15:00Z",
+      }),
+    ).toEqual({
+      waktu: "2026-12-05T10:15:00Z",
+      label: "Keluar",
+    });
+
+    expect(
+      waktuUtamaKehadiran({
+        status_kehadiran: "sedang_aktif",
+        terakhir_aktif_pada: "2026-12-05T14:00:00Z",
+        terakhir_login_pada: "2026-12-05T13:00:00Z",
+        terakhir_logout_pada: null,
+      }),
+    ).toEqual({
+      waktu: "2026-12-05T14:00:00Z",
+      label: "Aktif",
+    });
+
+    expect(
+      waktuUtamaKehadiran({
+        status_kehadiran: "baru_login",
+        terakhir_aktif_pada: null,
+        terakhir_login_pada: "2026-12-05T13:00:00Z",
+        terakhir_logout_pada: null,
+      }),
+    ).toEqual({
+      waktu: "2026-12-05T13:00:00Z",
+      label: "Masuk",
+    });
+
+    expect(
+      waktuUtamaKehadiran({
+        status_kehadiran: "belum_pernah",
+        terakhir_aktif_pada: null,
+        terakhir_login_pada: null,
+        terakhir_logout_pada: null,
+      }),
+    ).toEqual({
+      waktu: null,
+      label: null,
+    });
   });
 });
